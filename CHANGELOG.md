@@ -10,6 +10,8 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-08
+
 ### Changed
 
 - The play button on videos is bigger and easier to spot: 72px instead of
@@ -185,6 +187,7 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/own-agency/own-framework/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/own-agency/own-framework/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/own-agency/own-framework/releases/tag/v1.7.0
