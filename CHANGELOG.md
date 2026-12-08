@@ -10,6 +10,12 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The play button on videos is bigger and easier to spot: 72px instead of
+  48px on desktop (56px instead of 40px on phones), with a matching larger
+  icon. Same colour and behaviour as before.
+
 ### Fixed
 
 - A development copy (a git checkout of the theme) no longer checks for
