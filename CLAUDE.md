@@ -198,7 +198,18 @@ on the site (core included) via `inc/functions/default-block-align.php`'s
 `register_block_type_args` filter. That filter has to unconditionally
 overwrite `default`, not just inject it when the attribute is missing — this
 theme's own blocks already declare `align` explicitly, so "only inject if
-absent" would silently skip exactly the blocks meant to change. The toolbar's
+absent" would silently skip exactly the blocks meant to change. (Exception:
+in the `post`/`agenda`/`verhaal` post editor the default is `""`.) **A
+default also applies when the editor PARSES saved markup**, so
+`inc/functions/default-block-align.js` (`blocks.getBlockAttributes`, loaded
+by the same PHP file) takes `align` from the saved root element's class
+whenever the block comment has none — see Traps #39. Don't remove it, and
+don't "fix" the default by moving it to insertion time instead: content
+saved as "Normaal" since the default arrived has NO `align` in its comment
+(equal to the default, so the serializer left it out), so dropping the
+default would turn every such dynamic block (`render.php` reads
+`$block['align']`) into Smal and every such static core block invalid. The
+toolbar's
 own labels ("None"/"Wide width"/"Full width") and the Styles→Layout panel's
 matching field labels are relabelled to "Smal"/"Normaal"/"Breed" via
 `inc/functions/enqueue-scripts-styles.php`'s
@@ -1885,6 +1896,29 @@ search-modal.php`'s colours before `notifications/includes/render.php`'s in
     `matchMedia("(min-width: 1024px)")` and destroys + rebuilds both sliders
     on its `change` event, keeping `realIndex`. Use `breakpoints` only for
     values like `slidesPerView`, never for `direction`.
+39. **A block attribute's `default` is also applied when Gutenberg parses
+    saved markup — not only to new blocks.** With `align` defaulting to
+    `"wide"`, a `<!-- wp:group -->` without `"align"` and without
+    `alignwide` in its HTML (core and plugin patterns, older content,
+    imports, this theme's own `templates/`/`patterns/`) parsed as `"wide"`,
+    `save()` then added `alignwide`, and the block no longer matched its own
+    HTML. For `core/group` a deprecation took over that drops `tagName`: it
+    re-saved as an empty `<!-- wp:group /-->` and its heading/buttons
+    vanished from the site, no warning in the editor. Hit on a live site via
+    the OWN Instagram Feed pattern. `inc/functions/default-block-align.js`
+    fixes it for every block: when the comment has no `align`, it reads the
+    value from the saved root element's class (`alignwide` → `"wide"`, none →
+    `""`), at priority 5 so other `blocks.getBlockAttributes` filters see
+    it. Blocks without saved HTML (all `acf/*`, dynamic core blocks) are
+    skipped; they keep the default, as `render.php` does. New blocks don't
+    pass through this hook (`createBlock()` applies the default itself), so
+    they still start at "Normaal". Side effects: re-saving such a block writes
+    `"align":""` explicitly, and pasted plain HTML (no block comments) comes
+    in as Smal for blocks whose paste transform goes through
+    `getBlockAttributes()` — paragraphs and headings (verified; a pasted
+    table still gets "Normaal"). Check any
+    new site-wide attribute default against the same trap: its value must
+    be readable from the saved markup, or existing blocks break.
 
 ## Comments
 

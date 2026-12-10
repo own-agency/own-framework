@@ -30,6 +30,16 @@ release workflow uses that section as the release notes.
 
 ### Fixed
 
+- Blocks saved without the "Normaal" width class (core patterns, plugin
+  patterns such as the Instagram feed's, content from before "Normaal"
+  became the default, imports, and several of this theme's own templates and
+  patterns) no longer break when the page is opened in the editor. Before,
+  such a block was marked invalid; a group then lost its contents (heading,
+  buttons) as soon as the page was saved. The editor now reads the width
+  from the saved block itself. New blocks still start at "Normaal" (in
+  posts, agenda items and stories at "Smal"). After this, re-saving such a
+  page stores the width explicitly (`"align":""`) — the page looks the same.
+
 - A development copy (a git checkout of the theme) no longer checks for
   updates, so WordPress can't offer an update there that would replace the
   folder and wipe `.git` and uncommitted work. Live sites, installed from
