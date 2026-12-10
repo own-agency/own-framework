@@ -10,6 +10,14 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Highlighted text (the "Markeren" option in the text toolbar) no longer
+  runs over the neighbouring words or, when it wraps, over the line above
+  or below — mostly visible on phones and in headings. The coloured box now
+  scales with the text size and line height instead of using one fixed
+  size everywhere.
+
 ## [1.7.2] - 2026-12-08
 
 ### Changed

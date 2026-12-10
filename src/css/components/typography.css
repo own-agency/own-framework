@@ -124,22 +124,28 @@
    the highlight spans. -webkit- prefix still required — Safari has never
    shipped the unprefixed property. */
 mark.has-inline-color {
-  /* rem, not em: em scales with the highlighted text's OWN font-size, so
-     the exact same highlight would read as a thin sliver on body text and a
-     thick slab on an h1 (up to 3.5rem with the default
-     heading sizes, more if an editor raises them) — rem anchors to the root font-size instead,
-     so the padding looks identical whether the highlight sits in a
-     paragraph or any hN. */
-  padding: 0.35rem 0.65rem;
-  /* The horizontal padding above pushes the highlighted text itself
-     0.65rem to the right of where it'd sit unhighlighted — highlighting
-     the first word of a paragraph would visibly indent it past every other
-     paragraph's left edge. A matching negative margin (same value, must
-     stay in sync with the horizontal padding above) pulls the whole box
-     back by exactly that amount, so the TEXT lines up with the surrounding
-     copy again while the coloured box still visually bleeds past it on
-     both sides — the actual highlighter-marker look, not an indent. */
-  margin: 0 -0.65rem;
+  /* Sized to the text it sits in, not to a fixed rem, so it stays a
+     marker stroke at every size and every breakpoint (mobile included):
+
+     - Horizontal: em-based, so it scales with the highlighted text, but
+       kept at ~0.2em — narrower than a normal word space (~0.25em). The
+       matching negative margin below lets the colour bleed into the space
+       around the word without covering the neighbouring letters. Capped by
+       min() so a 3.5rem h1 doesn't get a slab either.
+     - Vertical: derived from the line-height via the lh unit. An inline
+       background already covers the font's content area (~1.2em), so only
+       the leftover leading is available for padding: (1lh - 1.2em) / 2,
+       minus a small gap so two wrapped lines never touch. On tight heading
+       line-heights (1.15) that's 0 — the background already fills the
+       line, extra padding would overlap the line above/below. On body text
+       (prose, ~1.75) it gives a few pixels of breathing room. */
+  --own-mark-pad-x: min(0.2em, 0.4rem);
+  padding: 0.05em var(--own-mark-pad-x); /* fallback: browsers without lh */
+  padding-block: clamp(0px, calc((1lh - 1.2em) / 2 - 0.1em), 0.3rem);
+  /* Pulls the box back by exactly the horizontal padding, so the TEXT
+     lines up with the surrounding copy (no indent when the first word of a
+     paragraph is highlighted) while the colour bleeds past it. */
+  margin-inline: calc(var(--own-mark-pad-x) * -1);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
