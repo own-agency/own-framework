@@ -745,7 +745,10 @@ function ownframework_agenda_rest_filter(WP_REST_Request $request): WP_REST_Resp
 {
     $params = $request->get_params();
     $paged = max(1, (int) $request->get_param('paged'));
-    $per_page = (int) $request->get_param('per_page') ?: 10;
+    // Public route: cap the page size so one request can't render every post.
+    // Never below the site's own "Aantal", which has no upper limit in the editor.
+    $per_page = min((int) $request->get_param('per_page') ?: 10, max(100, ownframework_agenda_get_configured_per_page()));
+    $per_page = max(1, $per_page);
 
     $query = ownframework_agenda_new_query($params, $paged, $per_page);
     $parsed = ownframework_agenda_parse_params($params);

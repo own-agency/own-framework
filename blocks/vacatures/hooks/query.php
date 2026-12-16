@@ -435,7 +435,8 @@ function ownframework_vacatures_rest_filter(WP_REST_Request $request): WP_REST_R
 {
     $params = $request->get_params();
     $paged = max(1, (int) $request->get_param('paged'));
-    $per_page = (int) $request->get_param('per_page') ?: 10;
+    $per_page = min((int) $request->get_param('per_page') ?: 10, max(100, ownframework_vacatures_get_configured_per_page()));
+    $per_page = max(1, $per_page);
 
     $query = ownframework_vacatures_new_query($params, $paged, $per_page);
     $parsed = ownframework_vacatures_parse_params($params);
