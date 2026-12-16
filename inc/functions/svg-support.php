@@ -9,7 +9,6 @@ function ownframework_allow_svg_upload($mimes)
 {
     if (current_user_can("manage_options")) {
         $mimes["svg"] = "image/svg+xml";
-        $mimes["svgz"] = "image/svg+xml";
     }
     return $mimes;
 }
