@@ -51,8 +51,13 @@ const activeTerms = config.activeTerms || {};
 // acf/agenda's "Kalender" style (blocks/agenda/hooks/calendar.php): the same
 // store and category filters, but results come per month from their own
 // endpoint, and the URL carries "maand" instead of periode/month/paged.
+// One agenda block per archive template: with a calendar on the page the
+// whole store runs in calendar mode.
 const calendarEl = document.querySelector("[data-own-agenda-calendar]");
 const calendarConfig = calendarEl ? JSON.parse(calendarEl.dataset.ownAgendaCalendar || "{}") : null;
+// The month request in flight; a newer click aborts it, so a slow answer
+// can never overwrite the month the visitor went to last.
+let calendarRequest = null;
 
 const initialFilters = {};
 Object.keys(taxonomyFilters).forEach((key) => {
@@ -81,6 +86,8 @@ Alpine.store("agendaFilters", {
     // apply() replaces the pagination markup wholesale via innerHTML.
     document.addEventListener("click", (event) => {
       if (calendarConfig) {
+        // Cmd/Ctrl/Shift/middle click keep their browser meaning (new tab).
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         // Month navigation, and the empty state's "Naar <maand>" link (a
         // shared part without data attributes, so read from its href).
         const link = event.target.closest("[data-own-agenda-month], [data-own-agenda-results] .own-empty-state__action[href]");
@@ -136,6 +143,10 @@ Alpine.store("agendaFilters", {
     if (calendarConfig) {
       if (this.calendarMonth && this.calendarMonth !== calendarConfig.current) {
         params.set("maand", this.calendarMonth);
+      }
+      // Same as the month links' own hrefs, so a reload keeps the search.
+      if (this.searchQuery) {
+        params.set("search", this.searchQuery);
       }
     } else if (this.periode !== "aankomend") {
       params.set("periode", this.periode);
@@ -224,22 +235,32 @@ Alpine.store("agendaFilters", {
       terms.forEach((term) => params.append(`${taxonomy}[]`, term));
     });
 
-    const results = document.querySelector("[data-own-agenda-results]");
-    const nav = document.querySelector("[data-own-agenda-cal-nav]");
+    const results = calendarEl.querySelector("[data-own-agenda-results]");
+    const nav = calendarEl.querySelector("[data-own-agenda-cal-nav]");
     if (results) results.style.opacity = "0.4";
 
+    calendarRequest?.abort();
+    const request = new AbortController();
+    calendarRequest = request;
+
     try {
-      const response = await fetch(`${calendarConfig.endpoint}?${params.toString()}`);
+      const response = await fetch(`${calendarConfig.endpoint}?${params.toString()}`, { signal: request.signal });
       const data = await response.json();
       if (!data.success) return;
       if (results) results.innerHTML = data.html;
       if (nav) nav.innerHTML = data.nav_html;
       this.calendarMonth = data.month;
     } catch (error) {
-      console.error("Error loading agenda month:", error);
+      if (error.name !== "AbortError") {
+        console.error("Error loading agenda month:", error);
+      }
     } finally {
-      this.loading = false;
-      if (results) results.style.opacity = "";
+      // Only the latest request clears the loading state.
+      if (calendarRequest === request) {
+        calendarRequest = null;
+        this.loading = false;
+        if (results) results.style.opacity = "";
+      }
     }
   },
 });

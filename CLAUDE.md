@@ -960,7 +960,14 @@ caret (`.is-anchored`, `data-side`); without that script it falls back to
 centred, which needs explicit `margin: auto` because Tailwind's preflight
 zeroes it. Below md the list always shows. `$store.agendaFilters` switches to `applyCalendar()` when
 `[data-own-agenda-calendar]` exists, and writes `maand` instead of
-periode/month/paged to the URL. acf/agenda-hero reads the style with
+periode/month/paged to the URL (plus `search`); a newer month request
+aborts the one in flight. **One agenda block per archive template**: the
+store and the calendar script look for the first `[data-own-agenda-calendar]`
+on the page. The popover content sits in `.own-agenda-cal-popover__inner`
+(scrolls), because the popover itself must stay `overflow: visible` for the
+caret. Both REST routes 404 when the agenda is disabled
+(`ownframework_agenda_rest_available()`); a password-protected moment never
+sends its excerpt. acf/agenda-hero reads the style with
 `ownframework_agenda_get_configured_display_style()` (same template parse
 as Traps #29) and drops its Periode and Maand dropdowns.
 
@@ -996,10 +1003,17 @@ All opt-in; a site that never touches them renders exactly as before.
   and saving runs `ownframework_agenda_apply_rules_to_existing()` for
   sourced, unlocked moments without a category.
   Sync only trashes `ics-feed` moments that are published, not locked,
-  without signup or reminder and not past; it stops on a fetch error, a
-  non-calendar answer, an empty calendar or under half the last count. The
-  feed URL is a secret (option `ownframework_agenda_sync_settings`,
-  autoload off): never put it in code or git.
+  without signup or reminder, not enriched by an editor (`agenda_has_page`
+  '1' or own content) and not past; "niet overnemen" titles are left out of
+  the feed and trashed even when past, under the same protections. It stops
+  on a fetch error, a non-calendar answer, a cut-off or oversized body (no
+  trailing `END:VCALENDAR`), an empty calendar, more than
+  `OWNFRAMEWORK_AGENDA_MAX_EVENTS` events or under half the last count. The
+  lock is an `add_option()` row (atomic), taken over after 30 minutes. An
+  upload only updates moments the user may `edit_post`; WP-CLI and the cron
+  are trusted. The feed URL is a secret (option
+  `ownframework_agenda_sync_settings`, autoload off): never put it in code
+  or git.
 
 ## Verhalen (the `verhaal` CPT: taxonomy, quote field, templates, five blocks)
 

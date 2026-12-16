@@ -6,12 +6,16 @@ defined('ABSPATH') || exit();
  * in step with it.
  *
  * Safety, in order:
- *   - one run at a time (lock), the URL only through wp_safe_remote_get()
- *   - a failed fetch, a non-calendar answer, an empty calendar or one with
+ *   - one run at a time (atomic lock), the URL only through wp_safe_remote_get()
+ *   - a failed fetch, a non-calendar answer, a cut-off or oversized file, an
+ *     empty calendar, more than OWNFRAMEWORK_AGENDA_MAX_EVENTS events or
  *     less than half the events of the last good run → stop, change nothing
+ *   - titles with a "niet overnemen" word are left out, and taken away if
+ *     they came in before (past ones too)
  *   - removal only for moments that came from the feed, never when locked,
- *     with signup or with a reminder, never for a moment already in the past,
- *     and only to the trash
+ *     with signup or a reminder, never when an editor added to it (page on,
+ *     own text), never for a moment already in the past, and only to the
+ *     trash
  *
  * Cron: one event per site (ownframework_agenda_sync), only while "Agenda-
  * koppeling" is on and a feed URL is set. Scheduled and removed when either
@@ -24,6 +28,7 @@ const OWNFRAMEWORK_AGENDA_SYNC_HOOK = 'ownframework_agenda_sync';
 const OWNFRAMEWORK_AGENDA_SYNC_LOG = 'ownframework_agenda_sync_log';
 const OWNFRAMEWORK_AGENDA_SYNC_LAST_COUNT = 'ownframework_agenda_sync_last_count';
 const OWNFRAMEWORK_AGENDA_SYNC_MAX_BYTES = 5 * MB_IN_BYTES;
+const OWNFRAMEWORK_AGENDA_SYNC_LOCK = 'ownframework_agenda_sync_lock';
 
 add_action(OWNFRAMEWORK_AGENDA_SYNC_HOOK, function (): void {
     if (ownframework_agenda_feature_enabled('sync')) {
@@ -67,16 +72,23 @@ function ownframework_agenda_run_sync(bool $dry_run = false, bool $force = false
 {
     $result = ['ok' => false, 'message' => '', 'counts' => [], 'removed' => 0, 'kept' => 0, 'dry_run' => $dry_run, 'force' => $force];
 
-    if (get_transient('own_agenda_sync_lock')) {
-        $result['message'] = __('Er loopt al een synchronisatie.', 'own-framework');
-        return $result;
+    // add_option() is one INSERT that fails when the row exists, so two runs
+    // starting together (cron + "Nu synchroniseren") can't both get in, as
+    // they could with get_transient() then set_transient(). A lock older than
+    // 30 minutes is from a run that died (fatal, timeout) and is taken over.
+    $lock = OWNFRAMEWORK_AGENDA_SYNC_LOCK;
+    if (!add_option($lock, time(), '', false)) {
+        if (time() - (int) get_option($lock) < 30 * MINUTE_IN_SECONDS) {
+            $result['message'] = __('Er loopt al een synchronisatie.', 'own-framework');
+            return $result;
+        }
+        update_option($lock, time(), false);
     }
-    set_transient('own_agenda_sync_lock', 1, 10 * MINUTE_IN_SECONDS);
 
     try {
         $result = ownframework_agenda_sync_inner($result);
     } finally {
-        delete_transient('own_agenda_sync_lock');
+        delete_option($lock);
     }
 
     if (!$dry_run) {
@@ -127,9 +139,40 @@ function ownframework_agenda_sync_inner(array $result): array
         $result['message'] = __('De link geeft geen agenda terug. Er is niets gewijzigd.', 'own-framework');
         return $result;
     }
+    // limit_response_size cuts the body off silently and still answers 200.
+    // A cut-off calendar would look like every event after the cut was
+    // removed, so the sync would trash them: only a complete file counts.
+    if (strlen($body) >= OWNFRAMEWORK_AGENDA_SYNC_MAX_BYTES || !preg_match('/END:VCALENDAR\s*$/', $body)) {
+        $result['message'] = __('De agenda kwam onvolledig binnen (afgebroken of te groot). Uit voorzorg is er niets gewijzigd.', 'own-framework');
+        return $result;
+    }
 
     $prepared = ownframework_agenda_prepare($body);
-    $total = count($prepared['items']);
+    if (!empty($prepared['too_many'])) {
+        $result['message'] = sprintf(
+            /* translators: 1: events in the feed, 2: maximum */
+            __('De agenda bevat %1$d momenten, meer dan de %2$d die een koppeling mag hebben. Uit voorzorg is er niets gewijzigd.', 'own-framework'),
+            $prepared['too_many'],
+            OWNFRAMEWORK_AGENDA_MAX_EVENTS
+        );
+        return $result;
+    }
+
+    // Internal appointments ("niet overnemen" words) never come in through
+    // the feed; leaving them out of the items also makes the removal step
+    // take away any that came in before.
+    $skip_words = ownframework_agenda_skip_words(ownframework_agenda_sync_settings()['skip_words']);
+    $excluded = [];
+    if ($skip_words) {
+        $prepared['items'] = array_values(array_filter($prepared['items'], function (array $item) use ($skip_words, &$excluded): bool {
+            if (ownframework_agenda_title_has_skip_word($item['title'], $skip_words)) {
+                $excluded[$item['uid']] = true;
+                return false;
+            }
+            return true;
+        }));
+    }
+    $total = count($prepared['items']) + count($excluded);
     $previous = (int) get_option(OWNFRAMEWORK_AGENDA_SYNC_LAST_COUNT, 0);
 
     if ($total === 0) {
@@ -146,7 +189,7 @@ function ownframework_agenda_sync_inner(array $result): array
         return $result;
     }
 
-    $removals = ownframework_agenda_sync_removals($prepared['items']);
+    $removals = ownframework_agenda_sync_removals($prepared['items'], $excluded);
 
     if ($result['dry_run']) {
         $result['counts'] = array_count_values(array_column($prepared['items'], 'action'));
@@ -167,13 +210,22 @@ function ownframework_agenda_sync_inner(array $result): array
 
     update_option(OWNFRAMEWORK_AGENDA_SYNC_LAST_COUNT, $total, false);
     $result['ok'] = true;
-    $result['message'] = $prepared['skipped']
-        ? sprintf(
+    $messages = [];
+    if ($prepared['skipped']) {
+        $messages[] = sprintf(
             /* translators: %d: number of skipped events */
             _n('%d item overgeslagen (bijvoorbeeld een herhalende afspraak).', '%d items overgeslagen (bijvoorbeeld herhalende afspraken).', count($prepared['skipped']), 'own-framework'),
             count($prepared['skipped'])
-        )
-        : '';
+        );
+    }
+    if ($excluded) {
+        $messages[] = sprintf(
+            /* translators: %d: number of internal events */
+            _n('%d intern moment niet overgenomen.', '%d interne momenten niet overgenomen.', count($excluded), 'own-framework'),
+            count($excluded)
+        );
+    }
+    $result['message'] = implode(' ', $messages);
 
     return $result;
 }
@@ -181,9 +233,10 @@ function ownframework_agenda_sync_inner(array $result): array
 /**
  * Feed moments that are no longer in the feed.
  *
+ * @param array<string, true> $excluded UIDs left out as internal ("niet overnemen"): removed even when past.
  * @return array{remove: list<int>, keep: list<int>} keep = gone from the feed but protected.
  */
-function ownframework_agenda_sync_removals(array $items): array
+function ownframework_agenda_sync_removals(array $items, array $excluded = []): array
 {
     $in_feed = array_flip(array_column($items, 'uid'));
     $today = current_time('Ymd');
@@ -195,8 +248,14 @@ function ownframework_agenda_sync_removals(array $items): array
             continue;
         }
 
-        $past = (string) get_post_meta($existing['id'], 'agenda_sort_end', true) < $today;
-        if ($existing['locked'] || $existing['signup'] || $existing['reminder'] || $past) {
+        // An internal moment shouldn't stay visible under "Afgelopen" either.
+        $past = !isset($excluded[$uid]) && (string) get_post_meta($existing['id'], 'agenda_sort_end', true) < $today;
+        // An editor added to it (switched its page on or wrote text): when a
+        // school re-creates an event, its UID changes and the old one leaves
+        // the feed — that work shouldn't vanish into the trash with it.
+        $enriched = get_post_meta($existing['id'], 'agenda_has_page', true) === '1'
+            || trim((string) get_post_field('post_content', $existing['id'])) !== '';
+        if ($existing['locked'] || $existing['signup'] || $existing['reminder'] || $enriched || $past) {
             // A past moment drops out of most feeds once the period rolls
             // over; it stays on the site under "Afgelopen".
             if (!$past) {

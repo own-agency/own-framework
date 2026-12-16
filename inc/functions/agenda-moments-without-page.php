@@ -13,14 +13,18 @@ defined('ABSPATH') || exit();
 
 // Redirect, not a 404: an old link or a shared URL still lands somewhere
 // useful. 302 because the editor can switch the page back on at any time.
-// A preview stays reachable, so an editor can still look at the post.
+// A preview stays reachable for whoever may edit the post — "preview" is a
+// public query var, so anyone else adding ?preview=true is redirected too.
 add_action('template_redirect', function (): void {
-    if (!is_singular(OWNFRAMEWORK_AGENDA_POST_TYPE) || is_preview()) {
+    if (!is_singular(OWNFRAMEWORK_AGENDA_POST_TYPE)) {
         return;
     }
 
     $post_id = (int) get_queried_object_id();
     if ($post_id === 0 || ownframework_agenda_has_page($post_id)) {
+        return;
+    }
+    if (is_preview() && current_user_can('edit_post', $post_id)) {
         return;
     }
 

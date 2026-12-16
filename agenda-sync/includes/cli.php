@@ -22,6 +22,9 @@ WP_CLI::add_command('own-agenda import', function (array $args, array $assoc): v
     }
 
     $prepared = ownframework_agenda_prepare((string) file_get_contents($file));
+    if (!empty($prepared['too_many'])) {
+        WP_CLI::error(sprintf('Meer dan %d momenten (%d); controleer het bestand.', OWNFRAMEWORK_AGENDA_MAX_EVENTS, $prepared['too_many']));
+    }
     $plan = array_count_values(array_column($prepared['items'], 'action'));
     WP_CLI::log(sprintf('%s: %d momenten, %d overgeslagen.', $prepared['name'] ?: basename($file), count($prepared['items']), count($prepared['skipped'])));
     foreach ($plan as $action => $count) {

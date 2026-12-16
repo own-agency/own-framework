@@ -714,7 +714,7 @@ add_action('rest_api_init', function () {
     register_rest_route('own-agenda/v1', '/filter', [
         'methods' => WP_REST_Server::READABLE,
         'callback' => 'ownframework_agenda_rest_filter',
-        'permission_callback' => '__return_true',
+        'permission_callback' => 'ownframework_agenda_rest_available',
         'args' => [
             'search' => ['type' => 'string'],
             'orderby' => ['type' => 'string'],
@@ -726,6 +726,19 @@ add_action('rest_api_init', function () {
         ],
     ]);
 });
+
+/**
+ * permission_callback of the agenda's public REST routes: a 404 once the
+ * developer page switched the agenda off for this site, like its archive.
+ */
+function ownframework_agenda_rest_available(): bool|WP_Error
+{
+    if (function_exists('ownframework_post_type_disabled') && ownframework_post_type_disabled(OWNFRAMEWORK_AGENDA_POST_TYPE)) {
+        return new WP_Error('rest_no_route', __('Geen route gevonden die overeenkomt met de URL en aanvraagmethode.', 'own-framework'), ['status' => 404]);
+    }
+
+    return true;
+}
 
 function ownframework_agenda_rest_filter(WP_REST_Request $request): WP_REST_Response
 {

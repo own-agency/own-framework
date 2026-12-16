@@ -463,10 +463,9 @@
   inset: 0;
   width: min(23rem, calc(100vw - 2rem));
   height: fit-content;
-  max-height: calc(100vh - 2rem);
   margin: auto;
   overflow: visible;
-  padding: 1.25rem 1.25rem 1.25rem;
+  padding: 0;
   border: 1px solid rgb(0 0 0 / 0.08);
   border-radius: var(--radius-2xl);
   background-color: #fff;
@@ -474,6 +473,25 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 16px 40px rgb(0 0 0 / 0.18);
   font-size: 0.875rem;
   line-height: 1.45;
+}
+
+/* Browsers without the popover API (Safari < 17) show [popover] elements
+   as normal boxes; there the windows stay hidden and the grid just shows
+   titles (the list view has everything). */
+@supports not selector(:popover-open) {
+  .own-agenda-cal-popover {
+    display: none;
+  }
+}
+
+/* Scrolls when the content is taller than the screen (a busy "+n meer");
+   the popover itself stays overflow: visible so the caret can stick out. */
+.own-agenda-cal-popover__inner {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+  border-radius: inherit;
 }
 
 .own-agenda-cal-popover::backdrop {

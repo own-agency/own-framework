@@ -89,6 +89,13 @@ function ownframework_agenda_apply(array $mapped, array $uid_map, string $source
     $action = ownframework_agenda_plan($mapped, $uid_map);
     $post_id = (int) ($uid_map[$mapped['uid']]['id'] ?? 0);
 
+    // An upload may only change moments this user could edit by hand (the
+    // CPT has its own capabilities; publish_agendas alone isn't enough).
+    // WP-CLI and the feed sync run without a user and are trusted.
+    if ($post_id && $source === 'ics-import' && !(defined('WP_CLI') && WP_CLI) && !current_user_can('edit_post', $post_id)) {
+        return ['action' => 'denied', 'post_id' => $post_id];
+    }
+
     if (in_array($action, ['unchanged', 'locked'], true)) {
         update_post_meta($post_id, '_agenda_source_seen', $run_time);
         // A feed takes over an imported moment even when nothing changed, or
@@ -140,11 +147,14 @@ function ownframework_agenda_apply(array $mapped, array $uid_map, string $source
 /**
  * Parse + map a whole calendar and plan every event.
  *
- * @return array{name: string, items: list<array>, skipped: list<array>}
+ * @return array{name: string, items: list<array>, skipped: list<array>, too_many?: int} too_many: event count when over OWNFRAMEWORK_AGENDA_MAX_EVENTS (items then empty).
  */
 function ownframework_agenda_prepare(string $ics): array
 {
     $parsed = ownframework_ics_parse($ics);
+    if (count($parsed['events']) > OWNFRAMEWORK_AGENDA_MAX_EVENTS) {
+        return ['name' => $parsed['name'], 'items' => [], 'skipped' => [], 'too_many' => count($parsed['events'])];
+    }
     $settings = ownframework_agenda_sync_settings();
     $uid_map = ownframework_agenda_uid_map();
 
@@ -171,7 +181,7 @@ function ownframework_agenda_prepare(string $ics): array
  */
 function ownframework_agenda_apply_all(array $items, string $source): array
 {
-    $counts = ['create' => 0, 'update' => 0, 'unchanged' => 0, 'locked' => 0, 'trashed' => 0, 'error' => 0];
+    $counts = ['create' => 0, 'update' => 0, 'unchanged' => 0, 'locked' => 0, 'trashed' => 0, 'denied' => 0, 'error' => 0];
     $uid_map = ownframework_agenda_uid_map();
     $run_time = time();
 

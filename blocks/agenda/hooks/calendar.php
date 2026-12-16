@@ -235,7 +235,9 @@ function ownframework_agenda_calendar_events(string $from, string $to, array $pa
             // Only for moments without a page: the text has nowhere else to go.
             // The window shows it for every moment; for one with a page it is
             // a teaser (its own excerpt when set), the page has the rest.
-            'excerpt' => wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_excerpt !== '' ? $post->post_excerpt : $post->post_content)), $has_page ? 25 : 40),
+            // Never for a password-protected moment: this also goes out
+            // through the public REST route.
+            'excerpt' => post_password_required($post) ? '' : wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_excerpt !== '' ? $post->post_excerpt : $post->post_content)), $has_page ? 25 : 40),
         ];
     }
 
@@ -306,25 +308,60 @@ function ownframework_agenda_calendar_weeks(DateTimeImmutable $month, array $eve
             }
         }
 
-        // Longest first per start column, so a vacation claims the top lane
-        // and single days fill in around it.
-        usort($segments, fn (array $a, array $b): int => [$a['col'], -$a['span'], $a['bar'] ? 0 : 1] <=> [$b['col'], -$b['span'], $b['bar'] ? 0 : 1]);
+        // Spans of days first (longest first), so a vacation or test week
+        // claims the top lanes and single days fill in around it; the sort is
+        // stable, so same-day moments keep their time order.
+        usort($segments, fn (array $a, array $b): int => [$a['bar'] ? 0 : 1, $a['col'], -$a['span']] <=> [$b['bar'] ? 0 : 1, $b['col'], -$b['span']]);
 
-        $lane_end = [];
-        foreach ($segments as &$segment) {
-            $lane = 0;
-            while (isset($lane_end[$lane]) && $lane_end[$lane] >= $segment['col']) {
-                $lane++;
-            }
-            $lane_end[$lane] = $segment['col'] + $segment['span'] - 1;
-            $segment['lane'] = $lane;
-            if ($lane >= OWNFRAMEWORK_AGENDA_CALENDAR_LANES) {
-                for ($d = $segment['col']; $d < $segment['col'] + $segment['span']; $d++) {
-                    $days[$d]['hidden']++;
+        // Per-day lane occupancy. A segment takes the lowest lane free on all
+        // its days; when none of the visible lanes is, it is cut into pieces
+        // per run of days that do have a free lane, and only the days without
+        // one count towards "+n meer" — otherwise a test week starting on one
+        // busy day would vanish from the whole week.
+        $lanes = OWNFRAMEWORK_AGENDA_CALENDAR_LANES;
+        $taken = array_fill(0, $lanes, array_fill(0, 7, false));
+        $placed = [];
+        foreach ($segments as $segment) {
+            $first = $segment['col'];
+            $last = $segment['col'] + $segment['span'] - 1;
+
+            for ($lane = 0; $lane < $lanes; $lane++) {
+                if (!in_array(true, array_slice($taken[$lane], $first, $segment['span']), true)) {
+                    break;
                 }
             }
+            if ($lane < $lanes) {
+                array_splice($taken[$lane], $first, $segment['span'], array_fill(0, $segment['span'], true));
+                $placed[] = $segment + ['lane' => $lane];
+                continue;
+            }
+
+            $d = $first;
+            while ($d <= $last) {
+                $lane = 0;
+                while ($lane < $lanes && $taken[$lane][$d]) {
+                    $lane++;
+                }
+                if ($lane === $lanes) {
+                    $days[$d]['hidden']++;
+                    $d++;
+                    continue;
+                }
+                $run_start = $d;
+                while ($d <= $last && !$taken[$lane][$d]) {
+                    $taken[$lane][$d] = true;
+                    $d++;
+                }
+                $placed[] = array_merge($segment, [
+                    'col' => $run_start,
+                    'span' => $d - $run_start,
+                    'before' => $segment['before'] || $run_start > $first,
+                    'after' => $segment['after'] || $d - 1 < $last,
+                    'lane' => $lane,
+                ]);
+            }
         }
-        unset($segment);
+        $segments = $placed;
 
         $weeks[] = ['days' => $days, 'segments' => $segments];
     }
@@ -444,7 +481,7 @@ add_action('rest_api_init', function (): void {
 
             return new WP_REST_Response(['success' => true] + $rendered);
         },
-        'permission_callback' => '__return_true',
+        'permission_callback' => 'ownframework_agenda_rest_available',
         'args' => [
             'maand' => ['type' => 'string'],
             'search' => ['type' => 'string'],

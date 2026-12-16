@@ -47,15 +47,57 @@ release workflow uses that section as the release notes.
   instead. Clicking a moment opens a window next to it, like Outlook: date
   and time, categories, text and — for a moment with its own page — the
   same "Moment bekijken" link as on the cards.
+- "Niet meer bijwerken vanuit de agenda" on an imported or linked moment:
+  the editor takes over title and date, and the moment stays when it leaves
+  the calendar. Content, image, signup and "Eigen pagina" are always the
+  editor's, also without this switch.
+
+### Changed
+
+- Agenda-koppeling: words under "Niet overnemen" (internal appointments such
+  as meetings) now also apply to the link. Those items no longer come in,
+  and ones already on the site go to the trash — except locked moments and
+  moments with signup.
+- Agenda-koppeling: a moment from the calendar that an editor added to (own
+  text, or "Eigen pagina" switched on) is kept when it leaves the calendar,
+  instead of going to the trash.
+
+### Fixed
+
 - Agenda-koppeling: category rules that point at a category that doesn't
   exist no longer fail silently. The settings show which categories are
   missing and can create them on save (after checking for typos), and saving
   applies the rules straight away to moments from the calendar that still
   have no category — before, imported moments never got one afterwards.
-- "Niet meer bijwerken vanuit de agenda" on an imported or linked moment:
-  the editor takes over title and date, and the moment stays when it leaves
-  the calendar. Content, image, signup and "Eigen pagina" are always the
-  editor's, also without this switch.
+- Agenda-koppeling: a calendar that comes in cut off (a broken connection,
+  or a file over 5 MB) is refused instead of read: before, every item after
+  the cut would have gone to the trash. A calendar with more than 3000 items
+  is refused by the link and the import alike. Two syncs can no longer run
+  at the same time.
+- Agenda-import only updates moments the person importing may edit.
+- Agenda calendar: the window of a password-protected moment no longer shows
+  its text. A moment without its own page can no longer be opened by adding
+  `?preview=true` to its address (only by someone who may edit it).
+- The calendar and filter data of the agenda answer 404 once the agenda is
+  switched off for a site on the developer page.
+- Single site: the developer settings (content types, agenda features, Maps
+  key) can no longer be changed through `wp-admin/options.php` by an admin
+  who isn't a developer.
+- Agenda calendar: a test week or vacation that starts on a busy day stays
+  visible as a bar; only the days without room count towards "+n meer"
+  (before, the whole bar disappeared). Long windows scroll instead of running
+  off the screen, today is marked in the list view, quick month clicks can't
+  show the wrong month, Cmd/Ctrl-click on a month opens a new tab, and the
+  search term stays in the address. Browsers without popover support (Safari
+  older than 17) no longer show every window open on the page.
+- Agenda: a multi-day moment with an end date before its start date now ends
+  on its start date instead of disappearing from every list.
+
+### Notes for the release
+
+- Editors see two new fields: "Eigen pagina" on every agenda moment (on by
+  default) and "Kleur in de kalender" on agenda categories. Neither changes
+  anything until used.
 
 ## [1.7.3] - 2026-12-10
 

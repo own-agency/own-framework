@@ -180,7 +180,28 @@ function ownframework_agenda_find_term(string $name): int
 }
 
 /**
- * @return list<string> Lowercased words; a title containing one starts unticked on the import screen.
+ * Most events one calendar may hold. A school year is a few hundred; far
+ * more means a wrong or hostile file, and writing it would run for minutes.
+ */
+const OWNFRAMEWORK_AGENDA_MAX_EVENTS = 3000;
+
+/**
+ * Whether a title contains one of the "niet overnemen" words (case-insensitive).
+ */
+function ownframework_agenda_title_has_skip_word(string $title, array $words): bool
+{
+    $title = mb_strtolower($title);
+    foreach ($words as $word) {
+        if ($word !== '' && mb_strpos($title, $word) !== false) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @return list<string> Lowercased words. On the import screen a title containing one starts unticked; the feed sync leaves it out altogether.
  */
 function ownframework_agenda_skip_words(string $words): array
 {

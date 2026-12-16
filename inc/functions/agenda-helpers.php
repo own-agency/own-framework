@@ -58,6 +58,11 @@ function ownframework_agenda_compute_sort_dates(int $post_id): array
     if ($event_type === 'multi') {
         $start = get_field('start_date', $post_id) ?: '';
         $end = get_field('end_date', $post_id) ?: $start;
+        // An end date typed before the start (Ymd strings compare in order)
+        // would make every "ends on or after" query skip the moment.
+        if ($start !== '' && $end < $start) {
+            $end = $start;
+        }
     } else {
         $start = get_field('event_date', $post_id) ?: '';
         $end = $start;

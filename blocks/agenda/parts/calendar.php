@@ -161,6 +161,7 @@ $popover_events = [];
                     )); ?>
                 </button>
                 <div id="<?= esc_attr($day_id); ?>" popover class="own-agenda-cal-popover not-prose" role="dialog" aria-labelledby="<?= esc_attr($day_id); ?>-t">
+                    <div class="own-agenda-cal-popover__inner">
                     <div class="own-agenda-cal-popover__head">
                         <p id="<?= esc_attr($day_id); ?>-t" class="own-agenda-cal-popover__title"><?= esc_html(ucfirst(wp_date('l j F', $day['date']->getTimestamp()))); ?></p>
                         <button type="button" popovertarget="<?= esc_attr($day_id); ?>" popovertargetaction="hide" class="own-agenda-cal-popover__close">
@@ -178,6 +179,7 @@ $popover_events = [];
                             </li>
                         <?php endforeach; ?>
                     </ul>
+                    </div>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -187,6 +189,7 @@ $popover_events = [];
         $pop_id = "{$uid}-e{$event['id']}";
         ?>
         <div id="<?= esc_attr($pop_id); ?>" popover class="own-agenda-cal-popover not-prose" role="dialog" aria-labelledby="<?= esc_attr($pop_id); ?>-t" style="<?= esc_attr($color_style($event)); ?>">
+            <div class="own-agenda-cal-popover__inner">
             <div class="own-agenda-cal-popover__head">
                 <span class="own-agenda-cal-popover__swatch" aria-hidden="true"></span>
                 <p id="<?= esc_attr($pop_id); ?>-t" class="own-agenda-cal-popover__title"><?= esc_html($event['title']); ?></p>
@@ -230,6 +233,7 @@ $popover_events = [];
                     </a>
                 </div>
             <?php endif; ?>
+            </div>
         </div>
     <?php endforeach; ?>
 </div>
@@ -237,7 +241,8 @@ $popover_events = [];
 <ol class="own-agenda-cal__list">
     <?php foreach ($days as $ymd => $day) :
         $timestamp = $day['date']->getTimestamp();
-        $is_today = $ymd === current_time('Ymd');
+        // Ymd array keys come back as ints, so compare as strings.
+        $is_today = (string) $ymd === current_time('Ymd');
         ?>
         <li class="own-agenda-cal__list-day<?= $is_today ? ' is-today' : ''; ?>">
             <div class="own-agenda-cal__list-date" aria-hidden="true">

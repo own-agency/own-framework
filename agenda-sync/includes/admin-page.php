@@ -78,6 +78,10 @@ add_action('admin_post_own_agenda_preview', function (): void {
     }
 
     $prepared = ownframework_agenda_prepare($contents);
+    if (!empty($prepared['too_many'])) {
+        wp_safe_redirect(ownframework_agenda_admin_url(['error' => 'too_many']));
+        exit();
+    }
     $prepared['file'] = sanitize_file_name((string) $file['name']);
     set_transient(ownframework_agenda_import_transient(), $prepared, HOUR_IN_SECONDS);
 
@@ -194,6 +198,8 @@ function ownframework_agenda_render_notices(): void
         'size' => __('Het bestand is groter dan 5 MB.', 'own-framework'),
         'format' => __('Dit lijkt geen agenda-bestand (.ics) te zijn.', 'own-framework'),
         'expired' => __('Het voorbeeld is verlopen. Upload het bestand opnieuw.', 'own-framework'),
+        /* translators: %d: maximum number of events */
+        'too_many' => sprintf(__('Dit bestand bevat meer dan %d momenten. Dat is meer dan een schooljaar; controleer of het het juiste bestand is.', 'own-framework'), OWNFRAMEWORK_AGENDA_MAX_EVENTS),
     ];
     $error = sanitize_key((string) ($_GET['error'] ?? ''));
     if (isset($errors[$error])) {
@@ -232,6 +238,10 @@ function ownframework_agenda_render_notices(): void
                     __('Niet aangeraakt: %1$d vergrendeld, %2$d in de prullenbak.', 'own-framework'),
                     $counts['locked'],
                     $counts['trashed']
+                ) : '') . (!empty($counts['denied']) ? ' ' . sprintf(
+                    /* translators: %d: number of moments */
+                    __('%d momenten niet bijgewerkt: je mag ze niet bewerken.', 'own-framework'),
+                    $counts['denied']
                 ) : '') . ($counts['error'] ? ' ' . sprintf(
                     /* translators: %d: number of failed items */
                     __('%d items konden niet worden opgeslagen.', 'own-framework'),
@@ -411,7 +421,7 @@ function ownframework_agenda_render_settings(): void
             <p class="own-agenda-import__muted"><?php esc_html_e('Bij opslaan krijgen bestaande momenten uit de agenda die nog geen categorie hebben er meteen een volgens deze regels.', 'own-framework'); ?></p>
 
             <h3><?php esc_html_e('Standaard niet aanvinken', 'own-framework'); ?></h3>
-            <p class="own-agenda-import__muted"><?php esc_html_e('Woorden, gescheiden door komma\'s. Een moment met zo\'n woord in de titel staat bij het importeren standaard uit.', 'own-framework'); ?></p>
+            <p class="own-agenda-import__muted"><?php esc_html_e('Woorden, gescheiden door komma\'s, voor interne afspraken. Bij importeren staat een moment met zo\'n woord in de titel standaard uit. De automatische koppeling neemt het helemaal niet over en haalt het weg als het al op de site stond (behalve vergrendelde momenten of momenten met aanmelding).', 'own-framework'); ?></p>
             <textarea name="skip_words" rows="2" placeholder="vergadering, MR, RvT"><?= esc_textarea($settings['skip_words']); ?></textarea>
 
             <h3><?php esc_html_e('Tijden in titels', 'own-framework'); ?></h3>
