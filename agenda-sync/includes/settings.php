@@ -102,6 +102,71 @@ function ownframework_agenda_category_rules(string $rules): array
     return $parsed;
 }
 
+/**
+ * Category names in the rules that don't exist (yet). Shown on the settings
+ * page, so a rule never silently does nothing.
+ *
+ * @return list<string>
+ */
+function ownframework_agenda_missing_rule_categories(string $rules): array
+{
+    $missing = [];
+    foreach (preg_split('/\R/', $rules) as $line) {
+        $pair = array_map('trim', explode('=', $line, 2));
+        if (count($pair) === 2 && $pair[0] !== '' && $pair[1] !== '' && !ownframework_agenda_find_term($pair[1])) {
+            $missing[mb_strtolower($pair[1])] = $pair[1];
+        }
+    }
+
+    return array_values($missing);
+}
+
+/**
+ * Applies the rules to moments that came from a calendar and still have no
+ * category — imported ones are never revisited by a sync, and a sync only
+ * reaches a feed moment once its own data changes. Locked moments are left
+ * alone, like everywhere else.
+ *
+ * @return int Moments that got a category.
+ */
+function ownframework_agenda_apply_rules_to_existing(): int
+{
+    $rules = ownframework_agenda_category_rules(ownframework_agenda_sync_settings()['category_rules']);
+    if (!$rules) {
+        return 0;
+    }
+
+    $ids = get_posts([
+        'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
+        'post_status' => ['publish', 'draft', 'pending', 'future', 'private'],
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'no_found_rows' => true,
+        'meta_query' => [['key' => '_agenda_source', 'compare' => 'EXISTS']],
+        'tax_query' => [['taxonomy' => 'agenda-categorie', 'operator' => 'NOT EXISTS']],
+    ]);
+
+    $count = 0;
+    foreach ($ids as $id) {
+        if (get_post_meta($id, 'agenda_sync_locked', true)) {
+            continue;
+        }
+        $title = mb_strtolower(get_the_title($id));
+        $term_ids = [];
+        foreach ($rules as [$word, $term_id]) {
+            if (mb_strpos($title, mb_strtolower($word)) !== false) {
+                $term_ids[] = $term_id;
+            }
+        }
+        if ($term_ids) {
+            wp_set_object_terms($id, array_values(array_unique($term_ids)), 'agenda-categorie');
+            $count++;
+        }
+    }
+
+    return $count;
+}
+
 function ownframework_agenda_find_term(string $name): int
 {
     foreach (['name', 'slug'] as $field) {

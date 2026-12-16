@@ -128,12 +128,24 @@ add_action('admin_post_own_agenda_settings', function (): void {
     }
     ownframework_agenda_save_sync_settings($settings);
 
+    // Only the categories listed under the rules, and only when ticked: a
+    // typo in a rule still never creates a category unnoticed.
+    $created = 0;
+    if (!empty($_POST['create_missing']) && current_user_can('manage_categories')) {
+        foreach (ownframework_agenda_missing_rule_categories(ownframework_agenda_sync_settings()['category_rules']) as $name) {
+            if (!is_wp_error(wp_insert_term($name, 'agenda-categorie'))) {
+                $created++;
+            }
+        }
+    }
+    $assigned = ownframework_agenda_apply_rules_to_existing();
+
     /**
      * Lets the sync part react to a changed feed URL (schedule, unschedule).
      */
     do_action('ownframework_agenda_settings_saved');
 
-    wp_safe_redirect(ownframework_agenda_admin_url(['saved' => 1]));
+    wp_safe_redirect(ownframework_agenda_admin_url(['saved' => 1, 'created' => $created, 'assigned' => $assigned]));
     exit();
 });
 
@@ -189,7 +201,18 @@ function ownframework_agenda_render_notices(): void
     }
 
     if (!empty($_GET['saved'])) {
-        printf('<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html__('Instellingen opgeslagen.', 'own-framework'));
+        $message = __('Instellingen opgeslagen.', 'own-framework');
+        $created = absint($_GET['created'] ?? 0);
+        $assigned = absint($_GET['assigned'] ?? 0);
+        if ($created) {
+            /* translators: %d: number of categories */
+            $message .= ' ' . sprintf(_n('%d categorie aangemaakt.', '%d categorieën aangemaakt.', $created, 'own-framework'), $created);
+        }
+        if ($assigned) {
+            /* translators: %d: number of moments */
+            $message .= ' ' . sprintf(_n('%d moment kreeg een categorie.', '%d momenten kregen een categorie.', $assigned, 'own-framework'), $assigned);
+        }
+        printf('<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html($message));
     }
 
     if (($_GET['step'] ?? '') === 'done') {
@@ -368,6 +391,24 @@ function ownframework_agenda_render_settings(): void
             <h3><?php esc_html_e('Categorieën', 'own-framework'); ?></h3>
             <p class="own-agenda-import__muted"><?php esc_html_e('Eén regel per trefwoord: trefwoord = categorie. Een moment met het trefwoord in de titel krijgt die categorie, als het nog geen categorie heeft. Alleen bestaande categorieën worden gebruikt.', 'own-framework'); ?></p>
             <textarea name="category_rules" rows="5" placeholder="vakantie = Vakanties en vrije dagen&#10;toetsweek = Toetsen en examens"><?= esc_textarea($settings['category_rules']); ?></textarea>
+            <?php $missing = ownframework_agenda_missing_rule_categories($settings['category_rules']); ?>
+            <?php if ($missing) : ?>
+                <div class="notice notice-warning inline">
+                    <p>
+                        <strong><?php esc_html_e('Deze categorieën bestaan nog niet, dus de regels ervoor doen nu niets:', 'own-framework'); ?></strong>
+                        <?= esc_html(implode(', ', $missing)); ?>
+                    </p>
+                    <?php if (current_user_can('manage_categories')) : ?>
+                        <p>
+                            <label>
+                                <input type="checkbox" name="create_missing" value="1" checked />
+                                <?php esc_html_e('Maak ze aan bij het opslaan (controleer eerst op typfouten)', 'own-framework'); ?>
+                            </label>
+                        </p>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <p class="own-agenda-import__muted"><?php esc_html_e('Bij opslaan krijgen bestaande momenten uit de agenda die nog geen categorie hebben er meteen een volgens deze regels.', 'own-framework'); ?></p>
 
             <h3><?php esc_html_e('Standaard niet aanvinken', 'own-framework'); ?></h3>
             <p class="own-agenda-import__muted"><?php esc_html_e('Woorden, gescheiden door komma\'s. Een moment met zo\'n woord in de titel staat bij het importeren standaard uit.', 'own-framework'); ?></p>

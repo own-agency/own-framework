@@ -43,9 +43,15 @@ release workflow uses that section as the release notes.
   of its category: test weeks and vacations as solid bars, single days as a
   tinted block with a coloured stripe, with a legend under the month. Each
   category gets a distinct colour automatically (all readable with white
-  text); "Kleur in de kalender" on a category sets your own. Clicking a
-  moment opens a window next to it, like Outlook: date and time, categories,
-  text and — for a moment with its own page — a "Bekijk moment" button.
+  text); "Kleur in de kalender" on a category picks one of the theme colours
+  instead. Clicking a moment opens a window next to it, like Outlook: date
+  and time, categories, text and — for a moment with its own page — a
+  "Bekijk moment" button in the site's own button style.
+- Agenda-koppeling: category rules that point at a category that doesn't
+  exist no longer fail silently. The settings show which categories are
+  missing and can create them on save (after checking for typos), and saving
+  applies the rules straight away to moments from the calendar that still
+  have no category — before, imported moments never got one afterwards.
 - "Niet meer bijwerken vanuit de agenda" on an imported or linked moment:
   the editor takes over title and date, and the moment stays when it leaves
   the calendar. Content, image, signup and "Eigen pagina" are always the

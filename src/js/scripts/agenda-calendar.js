@@ -7,7 +7,7 @@
  *
  * Document-level listeners, because the calendar's HTML is replaced through
  * REST on every month change. Without this script the popovers still work,
- * centred with a backdrop.
+ * centred.
  */
 const SELECTOR = ".own-agenda-cal-popover";
 const GAP = 12;
@@ -75,6 +75,19 @@ document.addEventListener(
   true,
 );
 
+// Hide the window until "toggle" has placed it: that event fires after the
+// popover is already shown, so without this it would paint centred for a
+// frame first.
+document.addEventListener(
+  "beforetoggle",
+  (event) => {
+    if (event.newState === "open" && event.target instanceof HTMLElement && event.target.matches(SELECTOR)) {
+      event.target.classList.add("is-placing");
+    }
+  },
+  true,
+);
+
 document.addEventListener(
   "toggle",
   (event) => {
@@ -91,6 +104,7 @@ document.addEventListener(
       invokers.set(popover, invoker);
       invoker?.setAttribute("aria-expanded", "true");
       place(popover);
+      popover.classList.remove("is-placing");
     } else {
       invokers.get(popover)?.setAttribute("aria-expanded", "false");
     }

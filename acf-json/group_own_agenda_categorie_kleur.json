@@ -7,8 +7,8 @@
             "label": "Kleur in de kalender",
             "name": "agenda_categorie_kleur",
             "aria-label": "",
-            "type": "color_picker",
-            "instructions": "De kleur van momenten in deze categorie in de kalenderweergave. Leeg = er wordt automatisch een kleur gekozen. Kies een donkere, verzadigde kleur: de tekst op balken is wit.",
+            "type": "own_color_palette",
+            "instructions": "Kies een van de themakleuren voor momenten in deze categorie. \"Geen kleur\" = er wordt automatisch een goed leesbare kleur gekozen. Wit en transparant tellen ook als automatisch, want die zijn op de kalender onzichtbaar.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -16,10 +16,10 @@
                 "class": "",
                 "id": ""
             },
-            "default_value": "",
-            "enable_opacity": 0,
-            "return_format": "string",
-            "allow_in_bindings": 0
+            "return_format": "key",
+            "allowed_colors": "",
+            "allow_custom": 0,
+            "default_value": ""
         }
     ],
     "location": [
@@ -43,5 +43,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1797422348
+    "modified": 1797422961
 }

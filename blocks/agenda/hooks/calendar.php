@@ -23,6 +23,38 @@ const OWNFRAMEWORK_AGENDA_CALENDAR_LANES = 3;
 const OWNFRAMEWORK_AGENDA_CALENDAR_PALETTE = ['#2563eb', '#c2410c', '#047857', '#7c3aed', '#be185d', '#0e7490', '#b91c1c', '#4d7c0f'];
 
 /**
+ * The theme colour picked on a category ("Kleur in de kalender", an
+ * own_color_palette field), resolved to its current hex — so a change in
+ * Ontwerp carries through, and the text colour on top can be decided from
+ * it. White and transparent count as "none": invisible on the calendar.
+ */
+function ownframework_agenda_term_own_color(WP_Term $term): string
+{
+    if (!function_exists('get_field')) {
+        return '';
+    }
+
+    $raw = (string) get_field('agenda_categorie_kleur', $term, false);
+    if ($raw === '' || in_array($raw, ['transparent', 'white', 'custom:'], true)) {
+        return '';
+    }
+    if ($raw === 'black') {
+        return '#000000';
+    }
+    if (str_starts_with($raw, 'custom:')) {
+        $raw = substr($raw, strlen('custom:'));
+    }
+    if ($raw[0] === '#') {
+        $hex = (string) sanitize_hex_color($raw);
+    } else {
+        $palette = function_exists('ownframework_get_theme_json_colors') ? ownframework_get_theme_json_colors() : [];
+        $hex = (string) sanitize_hex_color((string) ($palette[$raw]['color'] ?? ''));
+    }
+
+    return strtolower($hex) === '#ffffff' || strtolower($hex) === '#fff' ? '' : $hex;
+}
+
+/**
  * A category's own colour, else the palette colour for its place in creation
  * order (term ID order): the first categories get the most distinct colours,
  * a new one takes the next, renaming changes nothing. Only deleting a
@@ -35,7 +67,7 @@ function ownframework_agenda_term_color(WP_Term $term): string
     static $order = null;
 
     if (!isset($cache[$term->term_id])) {
-        $own = function_exists('get_field') ? sanitize_hex_color((string) get_field('agenda_categorie_kleur', $term)) : '';
+        $own = ownframework_agenda_term_own_color($term);
         if (!$own) {
             if ($order === null) {
                 $ids = get_terms(['taxonomy' => $term->taxonomy, 'hide_empty' => false, 'fields' => 'ids', 'orderby' => 'term_id', 'order' => 'ASC']);

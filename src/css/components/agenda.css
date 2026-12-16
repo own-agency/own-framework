@@ -302,7 +302,6 @@
 .own-agenda-cal__event,
 .own-agenda-cal-popover,
 .own-agenda-cal-popover__entry,
-.own-agenda-cal-popover__button,
 .own-agenda-cal__item,
 .own-agenda-cal__legend-item {
   --own-cal-ev-color: var(--own-cal-ev, #475569);
@@ -455,9 +454,10 @@
 
 /* The window. A native popover in the top layer; agenda-calendar.js places
    it next to the moment that opened it (.is-anchored + top/left) with a
-   caret pointing at it, like Outlook. Without the script it opens centred
-   with a backdrop — Tailwind's preflight zeroes every margin, which removes
-   the browser's own centring (margin: auto), so that is set again here. */
+   caret pointing at it, like Outlook. Without the script it opens centred —
+   Tailwind's preflight zeroes every margin, which removes the browser's own
+   centring (margin: auto), so that is set again here. No dimmed backdrop:
+   it flashed dark for a frame before the script had placed the window. */
 .own-agenda-cal-popover {
   position: fixed;
   inset: 0;
@@ -477,7 +477,7 @@
 }
 
 .own-agenda-cal-popover::backdrop {
-  background-color: rgb(0 0 0 / 0.3);
+  background-color: transparent;
 }
 
 .own-agenda-cal-popover.is-anchored {
@@ -485,8 +485,10 @@
   margin: 0;
 }
 
-.own-agenda-cal-popover.is-anchored::backdrop {
-  background-color: transparent;
+/* Set by agenda-calendar.js between opening and placing (one frame), so the
+   window never shows centred first and then jumps. */
+.own-agenda-cal-popover.is-placing {
+  visibility: hidden;
 }
 
 /* Caret: a rotated square on the side facing the moment, at its height. */
@@ -619,18 +621,12 @@
   border-top: 1px solid #f3f4f6;
 }
 
+/* The site's own button (Ontwerp → Knop, .wp-element-button): only the
+   arrow's alignment is set here, colours and size stay the site's. */
 .own-agenda-cal-popover__button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
-  border-radius: var(--radius-lg);
-  background-color: var(--own-cal-ev-color);
-  color: var(--own-cal-ev-on);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
 }
 
 /* "+n meer": every moment of that day as a coloured row. */

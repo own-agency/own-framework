@@ -948,7 +948,9 @@ gets a lane (`OWNFRAMEWORK_AGENDA_CALENDAR_LANES` = 3, then "+n meer"); only
 a span of days is a solid bar, a single day is a tinted block with a stripe,
 so periods stand out. Colour = the moment's first category:
 `ownframework_agenda_term_color()` reads the term field
-`agenda_categorie_kleur` (`acf-json/group_own_agenda_categorie_kleur.json`),
+`agenda_categorie_kleur` (`acf-json/group_own_agenda_categorie_kleur.json`,
+an `own_color_palette` field: a theme colour slug, resolved to its current
+hex so the text colour on top can be computed; white/transparent = none),
 else `OWNFRAMEWORK_AGENDA_CALENDAR_PALETTE` by creation order; passed inline
 as `--own-cal-ev`/`--own-cal-ev-text`, no category = slate (not the accent,
 which may be too light for white text). No Alpine inside that HTML (it
@@ -989,6 +991,10 @@ All opt-in; a site that never touches them renders exactly as before.
   `ownframework_agenda_write_sort_meta()` itself — anything else that writes
   agenda dates outside the editor must do the same. ACF stores time_picker
   values as `H:i:s`; write them that way or the hash and the editor disagree.
+  Category rules only use existing categories (a typo must not create
+  one); the settings list the missing ones with an opt-in to create them,
+  and saving runs `ownframework_agenda_apply_rules_to_existing()` for
+  sourced, unlocked moments without a category.
   Sync only trashes `ics-feed` moments that are published, not locked,
   without signup or reminder and not past; it stops on a fetch error, a
   non-calendar answer, an empty calendar or under half the last count. The
