@@ -397,6 +397,16 @@ add_action('pre_get_posts', function (WP_Query $query) {
         return;
     }
 
+    // Calendar style renders from its own month query (hooks/calendar.php);
+    // the main query only has to resolve the archive. Page 1 so a stray
+    // ?paged= can't turn the archive into a 404.
+    if (ownframework_agenda_get_configured_display_style() === 'calendar') {
+        $query->set('posts_per_page', 1);
+        $query->set('paged', 1);
+        $query->set('no_found_rows', true);
+        return;
+    }
+
     $parsed = ownframework_agenda_parse_params($_GET);
 
     if ($parsed['search'] !== '') {
