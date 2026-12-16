@@ -72,23 +72,39 @@ function ownframework_agenda_run_sync(bool $dry_run = false, bool $force = false
 {
     $result = ['ok' => false, 'message' => '', 'counts' => [], 'removed' => 0, 'kept' => 0, 'dry_run' => $dry_run, 'force' => $force];
 
-    // add_option() is one INSERT that fails when the row exists, so two runs
-    // starting together (cron + "Nu synchroniseren") can't both get in, as
-    // they could with get_transient() then set_transient(). A lock older than
-    // 30 minutes is from a run that died (fatal, timeout) and is taken over.
+    global $wpdb;
     $lock = OWNFRAMEWORK_AGENDA_SYNC_LOCK;
-    if (!add_option($lock, time(), '', false)) {
-        if (time() - (int) get_option($lock) < 30 * MINUTE_IN_SECONDS) {
+    $now = time();
+    // INSERT IGNORE is one statement that does nothing when the row exists, so
+    // two runs starting together (cron + "Nu synchroniseren") can't both get
+    // in. add_option() can't do this: it checks first and then upserts. Direct
+    // SQL also keeps the object cache out of it. A lock older than 30 minutes
+    // is from a run that died (fatal, timeout); the conditional UPDATE lets
+    // only one waiting run take it over.
+    $got = (int) $wpdb->query($wpdb->prepare(
+        "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+        $lock,
+        (string) $now
+    ));
+    if ($got !== 1) {
+        $held = (string) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $lock));
+        $stale = $now - (int) $held >= 30 * MINUTE_IN_SECONDS;
+        $got = $stale ? (int) $wpdb->query($wpdb->prepare(
+            "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+            (string) $now,
+            $lock,
+            $held
+        )) : 0;
+        if ($got !== 1) {
             $result['message'] = __('Er loopt al een synchronisatie.', 'own-framework');
             return $result;
         }
-        update_option($lock, time(), false);
     }
 
     try {
         $result = ownframework_agenda_sync_inner($result);
     } finally {
-        delete_option($lock);
+        $wpdb->delete($wpdb->options, ['option_name' => $lock]);
     }
 
     if (!$dry_run) {

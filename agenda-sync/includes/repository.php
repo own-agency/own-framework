@@ -159,11 +159,20 @@ function ownframework_agenda_prepare(string $ics): array
     $uid_map = ownframework_agenda_uid_map();
 
     $items = [];
+    $seen = [];
     foreach ($parsed['events'] as $event) {
         if ($event['status'] === 'CANCELLED') {
             $parsed['skipped'][] = ['uid' => $event['uid'], 'summary' => $event['summary'], 'reason' => 'cancelled'];
             continue;
         }
+        // One UID is one moment. Exports with copied appointments can repeat
+        // a UID; planning both would create two posts, one of which no later
+        // run could ever find again (the UID map holds one post per UID).
+        if (isset($seen[$event['uid']])) {
+            $parsed['skipped'][] = ['uid' => $event['uid'], 'summary' => $event['summary'], 'reason' => 'duplicate'];
+            continue;
+        }
+        $seen[$event['uid']] = true;
         $mapped = ownframework_agenda_map_event($event, $settings);
         $mapped['action'] = ownframework_agenda_plan($mapped, $uid_map);
         $items[] = $mapped;

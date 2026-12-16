@@ -11,7 +11,13 @@ defined('ABSPATH') || exit();
  */
 function ownframework_agenda_map_event(array $event, array $settings): array
 {
-    $title = $event['summary'] !== '' ? $event['summary'] : __('(zonder titel)', 'own-framework');
+    // Titles are plain text. WordPress filters a title on save only for users
+    // without unfiltered_html, so a super admin's import would otherwise store
+    // whatever markup the external calendar holds.
+    $title = sanitize_text_field($event['summary']);
+    if ($title === '') {
+        $title = __('(zonder titel)', 'own-framework');
+    }
     $start_time = '';
     $end_time = '';
 
@@ -25,6 +31,15 @@ function ownframework_agenda_map_event(array $event, array $settings): array
         $last = $event['end']->format('His') === '000000' && $event['end'] > $event['start']
             ? $event['end']->modify('-1 second')
             : $event['end'];
+        // An evening that runs past midnight (a party 20:00–01:00) is one
+        // evening, not a two-day period: keep it on its start day, with times.
+        $overnight = $first->format('Ymd') !== $last->format('Ymd')
+            && $event['end']->getTimestamp() - $event['start']->getTimestamp() < DAY_IN_SECONDS
+            && $event['end']->format('Ymd') === $first->modify('+1 day')->format('Ymd')
+            && $event['end']->format('H:i:s') <= '06:00:00';
+        if ($overnight) {
+            $last = $first;
+        }
         if ($first->format('Ymd') === $last->format('Ymd')) {
             $start_time = $first->format('H:i:s');
             $end_time = $event['end'] > $event['start'] ? $event['end']->format('H:i:s') : '';

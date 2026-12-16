@@ -53,7 +53,7 @@ function ownframework_agenda_import_transient(): string
  * Step 1: the uploaded file → a preview kept for this user for an hour.
  */
 add_action('admin_post_own_agenda_preview', function (): void {
-    if (!ownframework_agenda_admin_enabled() || !current_user_can(OWNFRAMEWORK_AGENDA_IMPORT_CAP)) {
+    if (!ownframework_agenda_feature_enabled('import') || !current_user_can(OWNFRAMEWORK_AGENDA_IMPORT_CAP)) {
         wp_die(esc_html__('Je hebt geen toegang tot deze pagina.', 'own-framework'), 403);
     }
     check_admin_referer('own_agenda_preview');
@@ -93,7 +93,7 @@ add_action('admin_post_own_agenda_preview', function (): void {
  * Step 2: import the ticked items from the stored preview.
  */
 add_action('admin_post_own_agenda_import', function (): void {
-    if (!ownframework_agenda_admin_enabled() || !current_user_can(OWNFRAMEWORK_AGENDA_IMPORT_CAP)) {
+    if (!ownframework_agenda_feature_enabled('import') || !current_user_can(OWNFRAMEWORK_AGENDA_IMPORT_CAP)) {
         wp_die(esc_html__('Je hebt geen toegang tot deze pagina.', 'own-framework'), 403);
     }
     check_admin_referer('own_agenda_import');
@@ -291,6 +291,7 @@ function ownframework_agenda_render_preview(): void
         'recurring' => __('herhalende afspraak', 'own-framework'),
         'cancelled' => __('geannuleerd', 'own-framework'),
         'incomplete' => __('geen datum of ID', 'own-framework'),
+        'duplicate' => __('dubbel in de agenda', 'own-framework'),
     ];
     $terms = [];
     ?>
