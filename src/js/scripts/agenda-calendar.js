@@ -70,7 +70,10 @@ function initCalendarPopovers() {
     let top = anchorMid - 32;
     top = Math.min(Math.max(top, MARGIN), Math.max(MARGIN, vh - MARGIN - height));
 
-    const caret = Math.min(Math.max(anchorMid - top, 20), height - 20);
+    // Keep the caret on the straight part of the side, clear of the
+    // rounded corner (the theme's radius setting can make it large).
+    const inset = Math.max(20, (parseFloat(getComputedStyle(popover).borderTopLeftRadius) || 0) + 10);
+    const caret = Math.min(Math.max(anchorMid - top, inset), height - inset);
 
     popover.dataset.side = side;
     popover.style.left = `${Math.round(left)}px`;

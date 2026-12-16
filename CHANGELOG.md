@@ -90,6 +90,10 @@ release workflow uses that section as the release notes.
   show the wrong month, Cmd/Ctrl-click on a month opens a new tab, and the
   search term stays in the address. Browsers without popover support (Safari
   older than 17) no longer show every window open on the page.
+- Agenda calendar: single days and multi-day bars have the same rounded
+  corners, and those corners, the windows and the list rows follow Thema
+  opties → Stijlen → Radius (square on "Geen"). The category stripe is cut
+  off cleanly by the corner instead of bending along it.
 - Agenda: a multi-day moment with an end date before its start date now ends
   on its start date instead of disappearing from every list.
 

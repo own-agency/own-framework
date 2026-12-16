@@ -965,7 +965,10 @@ aborts the one in flight. **One agenda block per archive template**: the
 store and the calendar script look for the first `[data-own-agenda-calendar]`
 on the page. The popover content sits in `.own-agenda-cal-popover__inner`
 (scrolls), because the popover itself must stay `overflow: visible` for the
-caret. Both REST routes 404 when the agenda is disabled
+caret. Corners: `--own-cal-radius` (moments, both shapes) /
+`-row` / `-box` on `.own-agenda--calendar`, all from the `--radius-*` scale;
+the category stripe is a `background-image` layer, never a `border-left`
+(a border bends along a rounded corner). Both REST routes 404 when the agenda is disabled
 (`ownframework_agenda_rest_available()`); a password-protected moment never
 sends its excerpt. acf/agenda-hero reads the style with
 `ownframework_agenda_get_configured_display_style()` (same template parse
