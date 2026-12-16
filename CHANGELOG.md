@@ -108,6 +108,20 @@ release workflow uses that section as the release notes.
   current month too.
 - Agenda: a multi-day moment with an end date before its start date now ends
   on its start date instead of disappearing from every list.
+- **Archives no longer crash on a tampered URL.** `?orderby[]=…`, `?order[]=…` or `?periode[]=…` on the agenda, news, vacatures or verhalen archive gave a fatal error; now the default sort is used.
+- **Agenda-sync: one sync at a time, really.** The lock could let two runs in when they started at the same moment, creating duplicate moments.
+- **Agenda-sync: a UID twice in one calendar** is imported once; the copy is listed as skipped ("dubbel in de agenda").
+- **Agenda-sync: an evening past midnight** (20:00–01:00) stays one moment with times instead of becoming a two-day period.
+- **Calendar-style agenda archive** no longer runs the card list's query it doesn't use.
+
+### Security
+
+- **Agenda-sync stores titles as plain text**, so markup in an external calendar can't reach the site, also when a super admin runs the import.
+- **Agenda upload needs the import feature**; with only the feed sync on, the upload endpoints refuse.
+- **Live search leaves password-protected pages out** for everyone; logged-in users could see their text, and the shared cache passed it to visitors.
+- **Filter endpoints cap `per_page`** at 100 (or the archive's own "Aantal" if higher), so one request can't render every post.
+- **SVG uploads are always sanitized**, whatever type the browser sends; `.svgz` is no longer allowed and SMIL/obfuscated `javascript:` links are stripped.
+- **Build uses pnpm 11.11+**, which fixes three high advisories in pnpm itself.
 
 ### Notes for the release
 
