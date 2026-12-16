@@ -88,8 +88,8 @@ function ownframework_verhalen_get_filter_data(): array
 function ownframework_verhalen_parse_params(array $params): array
 {
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'ASC' ? 'ASC' : 'DESC';
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'ASC' ? 'ASC' : 'DESC';
 
     // Leest "verhalen-categorie[]=slug-a&verhalen-categorie[]=slug-b"
     // (bracketed), niet een kale herhaalde "verhalen-categorie=a&

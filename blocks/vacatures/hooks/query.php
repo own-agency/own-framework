@@ -74,8 +74,8 @@ function ownframework_vacatures_parse_params(array $params): array
         : '';
 
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'ASC' ? 'ASC' : 'DESC';
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'ASC' ? 'ASC' : 'DESC';
 
     $tax_terms = [];
     foreach (ownframework_vacatures_get_taxonomies() as $slug => $tax) {

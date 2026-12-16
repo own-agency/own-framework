@@ -72,8 +72,8 @@ function ownframework_news_get_filter_data(): array
 function ownframework_news_parse_params(array $params): array
 {
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'ASC' ? 'ASC' : 'DESC';
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'ASC' ? 'ASC' : 'DESC';
 
     // Reads "category[]=slug-a&category[]=slug-b" (bracketed), not a bare
     // repeated "category=a&category=b" — PHP only keeps the LAST value for a

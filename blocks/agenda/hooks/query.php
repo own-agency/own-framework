@@ -143,14 +143,15 @@ function ownframework_agenda_parse_params(array $params): array
         : '';
 
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
+    // Query-string values can be arrays (?orderby[]=x); only a string is a choice.
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
     // "date" here always means agenda_sort_start (see ownframework_agenda_new_query()) —
     // chronological, not "nieuwste eerst", since this is a calendar of upcoming
     // moments, not a news feed. Default ASC, opposite of vacatures' DESC default.
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'DESC' ? 'DESC' : 'ASC';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'DESC' ? 'DESC' : 'ASC';
 
     $periode_options = ownframework_agenda_get_periode_options();
-    $periode = isset($params['periode']) && array_key_exists($params['periode'], $periode_options)
+    $periode = is_string($params['periode'] ?? null) && array_key_exists($params['periode'], $periode_options)
         ? $params['periode']
         : 'aankomend';
 
