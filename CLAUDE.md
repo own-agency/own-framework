@@ -1015,7 +1015,11 @@ All opt-in; a site that never touches them renders exactly as before.
   on a fetch error, a non-calendar answer, a cut-off or oversized body (no
   trailing `END:VCALENDAR`), an empty calendar, more than
   `OWNFRAMEWORK_AGENDA_MAX_EVENTS` events or under half the last count. The
-  lock is an `add_option()` row (atomic), taken over after 30 minutes. An
+  lock is one raw `INSERT IGNORE` row in the options table (`add_option()`
+  is not atomic: it checks, then upserts), taken over after 30 minutes by a
+  conditional UPDATE. A UID that appears twice in one calendar is imported
+  once (the rest skipped as "dubbel"); titles are stored as plain text; a
+  timed event ending before 06:00 the next day stays one evening. An
   upload only updates moments the user may `edit_post`; WP-CLI and the cron
   are trusted. The feed URL is a secret (option
   `ownframework_agenda_sync_settings`, autoload off): never put it in code
