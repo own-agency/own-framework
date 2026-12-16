@@ -143,14 +143,15 @@ function ownframework_agenda_parse_params(array $params): array
         : '';
 
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
+    // Query-string values can be arrays (?orderby[]=x); only a string is a choice.
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
     // "date" here always means agenda_sort_start (see ownframework_agenda_new_query()) —
     // chronological, not "nieuwste eerst", since this is a calendar of upcoming
     // moments, not a news feed. Default ASC, opposite of vacatures' DESC default.
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'DESC' ? 'DESC' : 'ASC';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'DESC' ? 'DESC' : 'ASC';
 
     $periode_options = ownframework_agenda_get_periode_options();
-    $periode = isset($params['periode']) && array_key_exists($params['periode'], $periode_options)
+    $periode = is_string($params['periode'] ?? null) && array_key_exists($params['periode'], $periode_options)
         ? $params['periode']
         : 'aankomend';
 
@@ -393,6 +394,16 @@ function ownframework_agenda_find_block_attr(array $blocks, string $block_name, 
  */
 add_action('pre_get_posts', function (WP_Query $query) {
     if (is_admin() || !$query->is_main_query() || !is_post_type_archive(OWNFRAMEWORK_AGENDA_POST_TYPE)) {
+        return;
+    }
+
+    // Calendar style renders from its own month query (hooks/calendar.php);
+    // the main query only has to resolve the archive. Page 1 so a stray
+    // ?paged= can't turn the archive into a 404.
+    if (ownframework_agenda_get_configured_display_style() === 'calendar') {
+        $query->set('posts_per_page', 1);
+        $query->set('paged', 1);
+        $query->set('no_found_rows', true);
         return;
     }
 
@@ -744,7 +755,10 @@ function ownframework_agenda_rest_filter(WP_REST_Request $request): WP_REST_Resp
 {
     $params = $request->get_params();
     $paged = max(1, (int) $request->get_param('paged'));
-    $per_page = (int) $request->get_param('per_page') ?: 10;
+    // Public route: cap the page size so one request can't render every post.
+    // Never below the site's own "Aantal", which has no upper limit in the editor.
+    $per_page = min((int) $request->get_param('per_page') ?: 10, max(100, ownframework_agenda_get_configured_per_page()));
+    $per_page = max(1, $per_page);
 
     $query = ownframework_agenda_new_query($params, $paged, $per_page);
     $parsed = ownframework_agenda_parse_params($params);
