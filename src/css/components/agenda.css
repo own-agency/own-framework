@@ -35,6 +35,11 @@
   border-color: rgb(0 0 0 / 0.24);
 }
 
+/* A moment without its own page is not a link, so it doesn't react. */
+.own-agenda-card--static:hover {
+  border-color: rgb(0 0 0 / 0.12);
+}
+
 /* Category/"Meerdaags"/"Aanmelden mogelijk" pills — same currentColor-tint +
    accent-tinted border recipe as vacatures.css's own ".own-vacatures-badge"
    (see that file's own docblock: needed now the badge sits on a card with a

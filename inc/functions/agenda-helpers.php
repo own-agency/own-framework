@@ -319,6 +319,47 @@ function ownframework_agenda_is_multi_day(int $post_id): bool
 }
 
 /**
+ * Whether a moment links to its own single page. Reads the raw meta, not
+ * get_field(): a moment saved before this field existed has no meta row at
+ * all, and must keep its page — only an explicit '0' turns it off. A moment
+ * with signup always keeps its page, because the signup form (and
+ * own-event-reminders, which ties entries to the referring page) lives there.
+ */
+function ownframework_agenda_has_page(int $post_id): bool
+{
+    if (get_post_meta($post_id, 'agenda_has_page', true) !== '0') {
+        return true;
+    }
+
+    return (bool) get_post_meta($post_id, 'signup_enabled', true);
+}
+
+/**
+ * IDs of published moments without their own page, for the sitemap and search
+ * exclusions. Empty on every site that never switched the field off, so those
+ * queries stay exactly as they were.
+ *
+ * @return list<int>
+ */
+function ownframework_agenda_ids_without_page(): array
+{
+    static $ids = null;
+
+    if ($ids === null) {
+        global $wpdb;
+        $ids = array_map('intval', $wpdb->get_col($wpdb->prepare(
+            "SELECT p.ID FROM {$wpdb->posts} p
+             INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = 'agenda_has_page' AND pm.meta_value = '0'
+             LEFT JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'signup_enabled'
+             WHERE p.post_type = %s AND p.post_status = 'publish' AND (su.meta_value IS NULL OR su.meta_value != '1')",
+            OWNFRAMEWORK_AGENDA_POST_TYPE
+        )));
+    }
+
+    return $ids;
+}
+
+/**
  * Normalizes the four signup-related fields (signup_enabled/signup_method/
  * signup_url/signup_form_id) into one shape, so blocks/agenda/parts/card.php
  * (the "Aanmelden mogelijk" badge) and blocks/agenda-single-hero/render.php
