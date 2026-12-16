@@ -16,19 +16,21 @@ add_filter("upload_mimes", "ownframework_allow_svg_upload");
 
 function ownframework_sanitize_svg($file)
 {
-    if ($file["type"] === "image/svg+xml") {
+    $is_svg = strtolower(pathinfo((string) ($file["name"] ?? ""), PATHINFO_EXTENSION)) === "svg"
+        || ($file["type"] ?? "") === "image/svg+xml";
+    if ($is_svg) {
         if (!current_user_can("manage_options")) {
             $file["error"] =
                 "Sorry, SVG upload is restricted to administrators only.";
             return $file;
         }
 
-        // Check the real MIME type, not the browser-supplied one.
+        // Sniff the content; the browser-supplied type can't be trusted. The XML parse below enforces the <svg> root.
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime_type = finfo_file($finfo, $file["tmp_name"]);
         finfo_close($finfo);
 
-        if ($mime_type !== "image/svg+xml") {
+        if (!in_array($mime_type, ["image/svg+xml", "text/xml", "application/xml", "text/plain"], true)) {
             $file["error"] = "File is not a valid SVG.";
             return $file;
         }
