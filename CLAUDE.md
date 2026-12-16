@@ -936,6 +936,25 @@ vacatures-uitgelicht` (the vacancy card has no date badge to colour) — same
       **`sliderBleed`** (default true = old behaviour) toggles the swiper's
       `overflow-visible!`; off keeps the slider inside its column.
 
+### Calendar style
+
+`acf/agenda`'s `displayStyle` attribute: `"cards"` (default, everything
+above) or `"calendar"`. render.php branches early and returns, so the cards
+output is untouched. Data and REST (`own-agenda/v1/calendar?maand=YYYY-MM`)
+in `blocks/agenda/hooks/calendar.php`, markup in `parts/calendar.php`
+(`nav` and `body`, replaced separately by the store). The grid is weeks of
+a 7-column CSS grid: each moment is cut into one segment per week and
+gets a lane (`OWNFRAMEWORK_AGENDA_CALENDAR_LANES` = 3, then "+n meer"); only
+a span of days is a bar, single days stay a dot so periods stand out. No
+Alpine inside that HTML (it arrives via innerHTML): moments without a page
+use the native `popover` attribute, which needs explicit centring because
+Tailwind's preflight zeroes its `margin: auto`. Below md the list always
+shows. `$store.agendaFilters` switches to `applyCalendar()` when
+`[data-own-agenda-calendar]` exists, and writes `maand` instead of
+periode/month/paged to the URL. acf/agenda-hero reads the style with
+`ownframework_agenda_get_configured_display_style()` (same template parse
+as Traps #29) and drops its Periode and Maand dropdowns.
+
 ### Moments without a page, import and sync
 
 All opt-in; a site that never touches them renders exactly as before.

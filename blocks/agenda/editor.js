@@ -24,6 +24,7 @@
 	var PanelColorSettings = wp.blockEditor.PanelColorSettings;
 	var PanelBody = wp.components.PanelBody;
 	var RangeControl = wp.components.RangeControl;
+	var SelectControl = wp.components.SelectControl;
 
 	function resolveToPresetVar(rawColor) {
 		if (!rawColor) {
@@ -50,6 +51,26 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
+					el(PanelBody, { title: 'Weergave', initialOpen: true },
+						el(SelectControl, {
+							__next40pxDefaultSize: true,
+							__nextHasNoMarginBottom: true,
+							label: 'Stijl',
+							value: attrs.displayStyle || 'cards',
+							options: [
+								{ label: 'Kaarten', value: 'cards' },
+								{ label: 'Kalender', value: 'calendar' },
+							],
+							help: attrs.displayStyle === 'calendar'
+								? 'Eén maand tegelijk, als maandoverzicht of lijst. Handig voor een jaarplanning met veel korte momenten. Periode en Maand verdwijnen uit de filterbalk.'
+								: 'Kaarten met paginering, met de filters Periode en Maand.',
+							onChange: function (value) {
+								props.setAttributes({ displayStyle: value });
+							},
+						})
+					)
+				),
+				attrs.displayStyle !== 'calendar' && el(InspectorControls, null,
 					el(PanelBody, { title: 'Resultaten per pagina', initialOpen: true },
 						el(RangeControl, {
 							__next40pxDefaultSize: true,

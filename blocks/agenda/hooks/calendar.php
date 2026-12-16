@@ -1,0 +1,337 @@
+<?php
+defined('ABSPATH') || exit();
+
+/**
+ * acf/agenda's "Kalender" display style (displayStyle = "calendar"): one
+ * month at a time, as a month grid with multi-day moments as continuous bars,
+ * or as a list per day (always the list below md, where a 7-column grid is
+ * unreadable). The "Kaarten" style (the default) never reaches any of this.
+ *
+ * Periode and Maand (the cards' facets) don't apply here — navigating months
+ * replaces both — so acf/agenda-hero hides them in this style; category and
+ * search filters still apply. Markup: parts/calendar.php. Its own REST route,
+ * own-agenda/v1/calendar, leaves /filter untouched.
+ */
+
+const OWNFRAMEWORK_AGENDA_CALENDAR_LANES = 3;
+
+function ownframework_agenda_get_configured_display_style(): string
+{
+    static $style = null;
+
+    if ($style === null) {
+        $template = get_block_template(get_stylesheet() . '//archive-agenda', 'wp_template');
+        $value = $template && !empty($template->content)
+            ? ownframework_agenda_find_block_attr(parse_blocks($template->content), 'acf/agenda', 'displayStyle')
+            : null;
+        $style = $value === 'calendar' ? 'calendar' : 'cards';
+    }
+
+    return $style;
+}
+
+/**
+ * "2027-03" from ?maand=, else the current month. Bounded so a crafted URL
+ * can't send DateTime somewhere odd.
+ */
+function ownframework_agenda_calendar_month(?string $value): DateTimeImmutable
+{
+    $tz = wp_timezone();
+
+    if (is_string($value) && preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $value, $m) && (int) $m[1] >= 2000 && (int) $m[1] <= 2100) {
+        return new DateTimeImmutable("{$m[1]}-{$m[2]}-01", $tz);
+    }
+
+    return new DateTimeImmutable(current_time('Y-m-01'), $tz);
+}
+
+/**
+ * Archive URL for a month, keeping the active category/search filters — the
+ * no-JS href of the navigation (the store intercepts the click).
+ *
+ * @param array{search: string, tax_terms: array<string, list<string>>} $parsed
+ */
+function ownframework_agenda_calendar_url(DateTimeImmutable $month, array $parsed): string
+{
+    $args = ['maand' => $month->format('Y-m')];
+    foreach ($parsed['tax_terms'] as $taxonomy => $terms) {
+        if ($terms) {
+            $args[$taxonomy] = $terms;
+        }
+    }
+    if ($parsed['search'] !== '') {
+        $args['search'] = $parsed['search'];
+    }
+
+    $base = get_post_type_archive_link(OWNFRAMEWORK_AGENDA_POST_TYPE) ?: home_url('/');
+
+    return $base . '?' . http_build_query($args);
+}
+
+/**
+ * @param array{search: string, tax_terms: array<string, list<string>>} $parsed
+ */
+function ownframework_agenda_calendar_base_args(array $parsed): array
+{
+    $args = [
+        'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
+        'post_status' => 'publish',
+        'no_found_rows' => true,
+        'ignore_sticky_posts' => true,
+    ];
+
+    if ($parsed['search'] !== '') {
+        $args['s'] = $parsed['search'];
+    }
+    $tax_query = ownframework_agenda_build_tax_query($parsed['tax_terms']);
+    if ($tax_query) {
+        $args['tax_query'] = $tax_query;
+    }
+
+    return $args;
+}
+
+/**
+ * Every moment overlapping [$from, $to] (Ymd strings compare correctly as
+ * numbers), sorted for display.
+ *
+ * @return list<array{id: int, title: string, url: string, start: string, end: string, all_day: bool, time: string, time_range: string, caption: string, terms: list<string>, excerpt: string}>
+ */
+function ownframework_agenda_calendar_events(string $from, string $to, array $parsed): array
+{
+    $query = new WP_Query(ownframework_agenda_calendar_base_args($parsed) + [
+        'posts_per_page' => 500,
+        'meta_key' => 'agenda_sort_start',
+        'orderby' => 'meta_value',
+        'order' => 'ASC',
+        'meta_query' => [
+            'relation' => 'AND',
+            ['key' => 'agenda_sort_start', 'value' => $to, 'compare' => '<=', 'type' => 'NUMERIC'],
+            ['key' => 'agenda_sort_end', 'value' => $from, 'compare' => '>=', 'type' => 'NUMERIC'],
+        ],
+    ]);
+
+    $events = [];
+    foreach ($query->posts as $post) {
+        $id = (int) $post->ID;
+        $start = (string) get_post_meta($id, 'agenda_sort_start', true);
+        $end = (string) get_post_meta($id, 'agenda_sort_end', true) ?: $start;
+        if (!preg_match('/^\d{8}$/', $start)) {
+            continue;
+        }
+
+        $has_page = ownframework_agenda_has_page($id);
+        $multi = (get_field('event_type', $id) ?: 'single') === 'multi';
+        $start_time = !$multi && !get_field('all_day', $id) ? (string) get_field('start_time', $id) : '';
+        $end_time = $start_time !== '' ? (string) get_field('end_time', $id) : '';
+        $terms = get_the_terms($id, 'agenda-categorie');
+
+        $events[] = [
+            'id' => $id,
+            'title' => get_the_title($id),
+            'url' => $has_page ? (string) get_permalink($id) : '',
+            'start' => $start,
+            'end' => max($start, $end),
+            'all_day' => $start_time === '',
+            'time' => substr($start_time, 0, 5),
+            'time_range' => $start_time !== '' ? substr($start_time, 0, 5) . ($end_time !== '' ? '–' . substr($end_time, 0, 5) : '') : '',
+            'caption' => ownframework_agenda_format_date($id),
+            'terms' => is_array($terms) ? wp_list_pluck($terms, 'name') : [],
+            // Only for moments without a page: the text has nowhere else to go.
+            'excerpt' => $has_page ? '' : wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content)), 40),
+        ];
+    }
+
+    // All-day and multi-day first, then by time, then title — a day reads
+    // "Kerstvakantie" before "14:00 Kerstconcert".
+    usort($events, fn (array $a, array $b): int => [$a['start'], $a['all_day'] ? 0 : 1, $a['time'], $a['title']]
+        <=> [$b['start'], $b['all_day'] ? 0 : 1, $b['time'], $b['title']]);
+
+    return $events;
+}
+
+/**
+ * Month grid data: weeks Monday–Sunday covering the month, each event cut
+ * into one segment per week and given a lane (row) so overlapping moments
+ * stack instead of colliding. Segments beyond the visible lanes are counted
+ * per day ("+2 meer").
+ *
+ * @return list<array{days: list<array>, segments: list<array>}>
+ */
+function ownframework_agenda_calendar_weeks(DateTimeImmutable $month, array $events): array
+{
+    $last = $month->modify('last day of this month');
+    $grid_start = $month->modify('-' . ((int) $month->format('N') - 1) . ' days');
+    $grid_end = $last->modify('+' . (7 - (int) $last->format('N')) . ' days');
+    $today = current_time('Ymd');
+
+    $weeks = [];
+    for ($week_start = $grid_start; $week_start <= $grid_end; $week_start = $week_start->modify('+7 days')) {
+        $ws = $week_start->format('Ymd');
+        $we = $week_start->modify('+6 days')->format('Ymd');
+
+        $days = [];
+        for ($i = 0; $i < 7; $i++) {
+            $day = $week_start->modify("+{$i} days");
+            $days[] = [
+                'date' => $day,
+                'ymd' => $day->format('Ymd'),
+                'outside' => $day->format('m') !== $month->format('m'),
+                'today' => $day->format('Ymd') === $today,
+                'weekend' => $i >= 5,
+                'hidden' => 0,
+                'events' => [],
+            ];
+        }
+
+        $segments = [];
+        foreach ($events as $event) {
+            if ($event['end'] < $ws || $event['start'] > $we) {
+                continue;
+            }
+            $seg_start = max($event['start'], $ws);
+            $seg_end = min($event['end'], $we);
+            $col = (int) (new DateTimeImmutable($seg_start))->diff(new DateTimeImmutable($ws))->days;
+            $span = (int) (new DateTimeImmutable($seg_end))->diff(new DateTimeImmutable($seg_start))->days + 1;
+
+            $segments[] = [
+                'event' => $event,
+                'col' => $col,
+                'span' => $span,
+                'before' => $event['start'] < $ws,
+                'after' => $event['end'] > $we,
+                // Only a span of days is a bar; single days stay light so
+                // vacations and test weeks stand out in a busy month.
+                'bar' => $event['start'] !== $event['end'],
+            ];
+            for ($d = $col; $d < $col + $span; $d++) {
+                $days[$d]['events'][] = $event;
+            }
+        }
+
+        // Longest first per start column, so a vacation claims the top lane
+        // and single days fill in around it.
+        usort($segments, fn (array $a, array $b): int => [$a['col'], -$a['span'], $a['bar'] ? 0 : 1] <=> [$b['col'], -$b['span'], $b['bar'] ? 0 : 1]);
+
+        $lane_end = [];
+        foreach ($segments as &$segment) {
+            $lane = 0;
+            while (isset($lane_end[$lane]) && $lane_end[$lane] >= $segment['col']) {
+                $lane++;
+            }
+            $lane_end[$lane] = $segment['col'] + $segment['span'] - 1;
+            $segment['lane'] = $lane;
+            if ($lane >= OWNFRAMEWORK_AGENDA_CALENDAR_LANES) {
+                for ($d = $segment['col']; $d < $segment['col'] + $segment['span']; $d++) {
+                    $days[$d]['hidden']++;
+                }
+            }
+        }
+        unset($segment);
+
+        $weeks[] = ['days' => $days, 'segments' => $segments];
+    }
+
+    return $weeks;
+}
+
+/**
+ * The list view: every in-month day that has something, a multi-day moment
+ * once, on its first day within the month.
+ *
+ * @return array<string, array{date: DateTimeImmutable, events: list<array>}>
+ */
+function ownframework_agenda_calendar_days(DateTimeImmutable $month, array $events): array
+{
+    $first = $month->format('Ymd');
+    $days = [];
+
+    foreach ($events as $event) {
+        $key = max($event['start'], $first);
+        $days[$key] ??= ['date' => new DateTimeImmutable($key, wp_timezone()), 'events' => []];
+        $days[$key]['events'][] = $event;
+    }
+    ksort($days);
+
+    return $days;
+}
+
+/**
+ * The nearest month after (or else before) $month that has a moment, for the
+ * empty state. Null when the agenda has nothing either way.
+ */
+function ownframework_agenda_calendar_nearest_month(DateTimeImmutable $month, array $parsed): ?DateTimeImmutable
+{
+    $after = $month->modify('last day of this month')->format('Ymd');
+    $before = $month->format('Ymd');
+
+    foreach ([['>', $after, 'ASC', 'agenda_sort_start'], ['<', $before, 'DESC', 'agenda_sort_end']] as [$compare, $value, $order, $key]) {
+        $query = new WP_Query(ownframework_agenda_calendar_base_args($parsed) + [
+            'posts_per_page' => 1,
+            'fields' => 'ids',
+            'meta_key' => $key,
+            'orderby' => 'meta_value',
+            'order' => $order,
+            'meta_query' => [['key' => $key, 'value' => $value, 'compare' => $compare, 'type' => 'NUMERIC']],
+        ]);
+        if ($query->posts) {
+            $ymd = (string) get_post_meta((int) $query->posts[0], $key, true);
+            return new DateTimeImmutable(substr($ymd, 0, 4) . '-' . substr($ymd, 4, 2) . '-01', wp_timezone());
+        }
+    }
+
+    return null;
+}
+
+/**
+ * @return array{html: string, nav_html: string, month: string, label: string, count: int}
+ */
+function ownframework_agenda_render_calendar(DateTimeImmutable $month, array $parsed): array
+{
+    $last = $month->modify('last day of this month');
+    $grid_start = $month->modify('-' . ((int) $month->format('N') - 1) . ' days');
+    $grid_end = $last->modify('+' . (7 - (int) $last->format('N')) . ' days');
+
+    $events = ownframework_agenda_calendar_events($grid_start->format('Ymd'), $grid_end->format('Ymd'), $parsed);
+    $in_month = array_values(array_filter(
+        $events,
+        fn (array $event): bool => $event['end'] >= $month->format('Ymd') && $event['start'] <= $last->format('Ymd')
+    ));
+
+    $label = ucfirst(wp_date('F Y', $month->getTimestamp()));
+    $args = [
+        'month' => $month,
+        'label' => $label,
+        'parsed' => $parsed,
+        'weeks' => $in_month ? ownframework_agenda_calendar_weeks($month, $events) : [],
+        'days' => ownframework_agenda_calendar_days($month, $in_month),
+        'nearest' => $in_month ? null : ownframework_agenda_calendar_nearest_month($month, $parsed),
+    ];
+
+    ob_start();
+    get_template_part('blocks/agenda/parts/calendar', null, $args + ['part' => 'nav']);
+    $nav = ob_get_clean();
+
+    ob_start();
+    get_template_part('blocks/agenda/parts/calendar', null, $args + ['part' => 'body']);
+    $html = ob_get_clean();
+
+    return ['html' => $html, 'nav_html' => $nav, 'month' => $month->format('Y-m'), 'label' => $label, 'count' => count($in_month)];
+}
+
+add_action('rest_api_init', function (): void {
+    register_rest_route('own-agenda/v1', '/calendar', [
+        'methods' => WP_REST_Server::READABLE,
+        'callback' => function (WP_REST_Request $request): WP_REST_Response {
+            $parsed = ownframework_agenda_parse_params($request->get_params());
+            $rendered = ownframework_agenda_render_calendar(ownframework_agenda_calendar_month($request->get_param('maand')), $parsed);
+
+            return new WP_REST_Response(['success' => true] + $rendered);
+        },
+        'permission_callback' => '__return_true',
+        'args' => [
+            'maand' => ['type' => 'string'],
+            'search' => ['type' => 'string'],
+        ],
+    ]);
+});

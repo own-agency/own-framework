@@ -31,6 +31,14 @@ release workflow uses that section as the release notes.
   than half its items. Never removes a moment that is locked, has signup or
   a reminder, or is already in the past. Status and log on Agenda →
   Koppeling, plus a Site Health check. Also `wp own-agenda sync`.
+- **Agenda: calendar style.** "Agenda resultaten" gets a Weergave setting:
+  Kaarten (as before, the default) or Kalender. Kalender shows one month at
+  a time — a month grid where test weeks and vacations run on as bars, or a
+  list per day — with previous/next month navigation and the category
+  filters. Phones always get the list. A moment without its own page opens a
+  small popup with its date and text; one with a page links to it. Periode
+  and Maand leave the filter bar in this style, since you navigate by month.
+  Works best for a full year planning, like an imported school calendar.
 - "Niet meer bijwerken vanuit de agenda" on an imported or linked moment:
   the editor takes over title and date, and the moment stays when it leaves
   the calendar. Content, image, signup and "Eigen pagina" are always the

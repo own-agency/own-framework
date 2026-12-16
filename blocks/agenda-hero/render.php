@@ -73,6 +73,14 @@ $periode_options = ownframework_agenda_get_periode_options();
 $month_options = ownframework_agenda_get_month_options();
 $parsed_params = ownframework_agenda_parse_params($_GET);
 
+// acf/agenda's "Kalender" style navigates by month itself, so Periode and
+// Maand don't apply there (blocks/agenda/hooks/calendar.php).
+if (ownframework_agenda_get_configured_display_style() === 'calendar') {
+    $periode_options = [];
+    $month_options = [];
+    $parsed_params['month'] = [];
+}
+
 $filters_config = [
     'taxonomies' => $filter_data,
     'activeTerms' => $parsed_params['tax_terms'],

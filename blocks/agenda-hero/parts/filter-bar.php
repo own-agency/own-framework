@@ -57,6 +57,7 @@ $month_label = __('Maand', 'own-framework');
 ?>
 <div class="own-hero-filters flex flex-wrap items-center gap-2" role="group" aria-label="<?php esc_attr_e('Filters', 'own-framework'); ?>">
 
+<?php if (!empty($periode_options)) : ?>
     <div x-data="{ open: false }" @keydown.escape.window="open = false" class="relative">
         <button
             type="button"
@@ -88,6 +89,7 @@ $month_label = __('Maand', 'own-framework');
             <?php endforeach; ?>
         </div>
     </div>
+<?php endif; ?>
 
     <?php if (!empty($month_options)) : ?>
         <div x-data="{ open: false }" @keydown.escape.window="open = false" class="relative">

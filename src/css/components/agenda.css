@@ -192,3 +192,389 @@
 .own-agenda-uitgelicht-intro > * + * {
   margin-top: var(--wp--preset--spacing--xs);
 }
+
+/* ------------------------------------------------------------------
+   acf/agenda "Kalender" style (parts/calendar.php). Reuses the block's own
+   colour variables: accent for bars, today and links, the card colours for
+   the grid surface, titles and secondary text — so the existing "Kleuren"
+   panel styles this view too. The grid shows from md up while "Maand" is
+   picked; the list is the default and the only view on phones. */
+.own-agenda-cal__title {
+  margin: 0;
+  min-width: 0;
+  padding-inline: 0.25rem;
+  font-size: var(--own-h4-font-size, 1.25rem);
+  line-height: var(--own-h4-line-height, 1.3);
+  font-weight: 700;
+}
+
+.own-agenda-cal__today {
+  font-size: 0.875rem;
+  color: var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.own-agenda-cal__grid {
+  display: none;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: var(--radius-2xl);
+  background-color: var(--own-agenda-card-bg-color);
+}
+
+@media (min-width: 768px) {
+  .own-agenda--calendar[data-view="month"] .own-agenda-cal__grid {
+    display: block;
+  }
+
+  .own-agenda--calendar[data-view="month"] .own-agenda-cal__list {
+    display: none;
+  }
+}
+
+.own-agenda-cal__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0.5rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--own-agenda-card-text-color);
+}
+
+/* One row per week: day numbers, three lanes of moments, a "+n meer" row.
+   Fixed lanes keep every week the same height, so the month reads as a
+   calendar rather than a stack of differently sized boxes. */
+.own-agenda-cal__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 2.25rem repeat(3, 1.625rem) 1.5rem;
+  row-gap: 2px;
+  border-top: 1px solid rgb(0 0 0 / 0.08);
+}
+
+.own-agenda-cal__day {
+  grid-row: 1 / -1;
+  padding: 0.375rem 0.5rem;
+  border-left: 1px solid rgb(0 0 0 / 0.08);
+}
+
+.own-agenda-cal__day:first-child {
+  border-left: 0;
+}
+
+.own-agenda-cal__day.is-weekend {
+  background-color: rgb(0 0 0 / 0.025);
+}
+
+.own-agenda-cal__daynum {
+  display: inline-flex;
+  min-width: 1.625rem;
+  height: 1.625rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--own-agenda-card-title-color);
+}
+
+.own-agenda-cal__day.is-outside .own-agenda-cal__daynum {
+  color: var(--own-agenda-card-text-color);
+  opacity: 0.6;
+}
+
+.own-agenda-cal__day.is-today .own-agenda-cal__daynum {
+  background-color: var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+  color: #fff;
+  opacity: 1;
+}
+
+.own-agenda-cal__event {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  height: 1.5rem;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0.25rem;
+  padding: 0 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--own-agenda-card-title-color);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.own-agenda-cal__event-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* All-day and multi-day: a tinted bar, square where it runs on into the
+   previous or next week. */
+.own-agenda-cal__event--bar {
+  background-color: color-mix(in srgb, var(--own-agenda-accent, var(--own-agenda-accent-fallback)) 14%, transparent);
+  color: var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+  font-weight: 600;
+}
+
+.own-agenda-cal__event--bar:hover {
+  background-color: color-mix(in srgb, var(--own-agenda-accent, var(--own-agenda-accent-fallback)) 24%, transparent);
+}
+
+.own-agenda-cal__event--bar.is-before {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.own-agenda-cal__event--bar.is-after {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* A single day: dot, time (if any), title. */
+.own-agenda-cal__event--day::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background-color: var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+}
+
+.own-agenda-cal__event--day:hover {
+  background-color: rgb(0 0 0 / 0.05);
+}
+
+.own-agenda-cal__time {
+  flex-shrink: 0;
+  color: var(--own-agenda-card-text-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.own-agenda-cal__event:focus-visible,
+.own-agenda-cal__more:focus-visible,
+.own-agenda-cal__item:focus-visible {
+  outline: 2px solid var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+  outline-offset: 2px;
+}
+
+.own-agenda-cal__more {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  margin-left: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--own-agenda-card-text-color);
+  cursor: pointer;
+}
+
+.own-agenda-cal__more:hover {
+  text-decoration: underline;
+}
+
+/* Native popover in the top layer. Tailwind's preflight zeroes every margin,
+   which removes the browser's own centring (margin: auto), so it is set
+   again here. */
+.own-agenda-cal-popover {
+  position: fixed;
+  inset: 0;
+  width: min(24rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  overflow: auto;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background-color: #fff;
+  color: #111827;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+}
+
+.own-agenda-cal-popover::backdrop {
+  background-color: rgb(0 0 0 / 0.3);
+}
+
+.own-agenda-cal-popover__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.own-agenda-cal-popover__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.own-agenda-cal-popover__close {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: -0.375rem -0.375rem 0 0;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.own-agenda-cal-popover__close:hover {
+  background-color: #f3f4f6;
+}
+
+.own-agenda-cal-popover__meta {
+  display: block;
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.own-agenda-cal-popover__text {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.own-agenda-cal-popover__list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-agenda-cal-popover__list li {
+  padding: 0.5rem 0;
+  border-top: 1px solid #f3f4f6;
+}
+
+.own-agenda-cal-popover__item-title {
+  display: block;
+  font-weight: 600;
+}
+
+.own-agenda-cal-popover__item-title.is-link {
+  color: var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The list: one row per day that has something. */
+.own-agenda-cal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-agenda-cal__list-day {
+  display: flex;
+  gap: 1rem;
+}
+
+.own-agenda-cal__list-date {
+  display: flex;
+  width: 3rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0.5rem;
+  line-height: 1.1;
+  color: var(--own-agenda-card-text-color);
+}
+
+.own-agenda-cal__list-weekday,
+.own-agenda-cal__list-month {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.own-agenda-cal__list-daynum {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--own-agenda-card-title-color);
+}
+
+.own-agenda-cal__list-day.is-today .own-agenda-cal__list-date,
+.own-agenda-cal__list-day.is-today .own-agenda-cal__list-daynum {
+  color: var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+}
+
+.own-agenda-cal__list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-agenda-cal__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-xl);
+  background-color: var(--own-agenda-card-bg-color);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.own-agenda-cal__item.is-link:hover {
+  border-color: rgb(0 0 0 / 0.24);
+}
+
+.own-agenda-cal__item-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--own-agenda-card-title-color);
+}
+
+.own-agenda-cal__item-meta {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  color: var(--own-agenda-card-text-color);
+}
+
+.own-agenda-cal__item-text {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--own-agenda-card-text-color);
+}
+
+.own-agenda-cal__item-arrow {
+  flex-shrink: 0;
+  color: var(--own-agenda-card-link-color);
+}

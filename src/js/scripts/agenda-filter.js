@@ -48,6 +48,12 @@ const config = configEl ? JSON.parse(configEl.dataset.ownAgendaFilters || "{}") 
 const taxonomyFilters = config.taxonomies || {};
 const activeTerms = config.activeTerms || {};
 
+// acf/agenda's "Kalender" style (blocks/agenda/hooks/calendar.php): the same
+// store and category filters, but results come per month from their own
+// endpoint, and the URL carries "maand" instead of periode/month/paged.
+const calendarEl = document.querySelector("[data-own-agenda-calendar]");
+const calendarConfig = calendarEl ? JSON.parse(calendarEl.dataset.ownAgendaCalendar || "{}") : null;
+
 const initialFilters = {};
 Object.keys(taxonomyFilters).forEach((key) => {
   initialFilters[key] = Array.isArray(activeTerms[key]) ? [...activeTerms[key]] : [];
@@ -63,6 +69,7 @@ Alpine.store("agendaFilters", {
   searchQuery: config.search || "",
   sortBy: "date_asc",
   currentPage: parseInt(new URLSearchParams(window.location.search).get("paged"), 10) || 1,
+  calendarMonth: calendarConfig ? calendarConfig.month : "",
   loading: false,
 
   get sortLabel() {
@@ -73,6 +80,18 @@ Alpine.store("agendaFilters", {
     // Event delegation, same reason as ./vacatures-filter.js's own init():
     // apply() replaces the pagination markup wholesale via innerHTML.
     document.addEventListener("click", (event) => {
+      if (calendarConfig) {
+        // Month navigation, and the empty state's "Naar <maand>" link (a
+        // shared part without data attributes, so read from its href).
+        const link = event.target.closest("[data-own-agenda-month], [data-own-agenda-results] .own-empty-state__action[href]");
+        if (!link) return;
+        const month = link.dataset.ownAgendaMonth || new URL(link.href, window.location.href).searchParams.get("maand");
+        if (!month) return;
+        event.preventDefault();
+        this.calendarMonth = month;
+        this.apply();
+        return;
+      }
       const button = event.target.closest("[data-own-agenda-page]");
       if (!button) return;
       this.currentPage = parseInt(button.dataset.ownAgendaPage, 10) || 1;
@@ -114,7 +133,11 @@ Alpine.store("agendaFilters", {
 
   updateUrl() {
     const params = new URLSearchParams();
-    if (this.periode !== "aankomend") {
+    if (calendarConfig) {
+      if (this.calendarMonth && this.calendarMonth !== calendarConfig.current) {
+        params.set("maand", this.calendarMonth);
+      }
+    } else if (this.periode !== "aankomend") {
       params.set("periode", this.periode);
     }
     // Bracketed "month[]", NOT a bare repeated "month=..." like the taxonomy
@@ -124,9 +147,11 @@ Alpine.store("agendaFilters", {
     // multi-select facet genuinely needs the "[]" to survive as more than
     // one value once this URL is loaded server-side (pre_get_posts) or a
     // REST fetch parses its own query string the same way.
-    this.month.forEach((month) => params.append("month[]", month));
-    if (this.currentPage > 1) {
-      params.set("paged", this.currentPage);
+    if (!calendarConfig) {
+      this.month.forEach((month) => params.append("month[]", month));
+      if (this.currentPage > 1) {
+        params.set("paged", this.currentPage);
+      }
     }
     Object.entries(this.filters).forEach(([taxonomy, terms]) => {
       terms.forEach((term) => params.append(`${taxonomy}[]`, term));
@@ -136,6 +161,9 @@ Alpine.store("agendaFilters", {
   },
 
   async apply() {
+    if (calendarConfig) {
+      return this.applyCalendar();
+    }
     if (!window.OwnAgenda) return;
     this.loading = true;
     this.updateUrl();
@@ -181,6 +209,34 @@ Alpine.store("agendaFilters", {
       this.monthCounts = data.month_counts || this.monthCounts;
     } catch (error) {
       console.error("Error filtering agenda:", error);
+    } finally {
+      this.loading = false;
+      if (results) results.style.opacity = "";
+    }
+  },
+
+  async applyCalendar() {
+    this.loading = true;
+    this.updateUrl();
+
+    const params = new URLSearchParams({ maand: this.calendarMonth, search: this.searchQuery });
+    Object.entries(this.filters).forEach(([taxonomy, terms]) => {
+      terms.forEach((term) => params.append(`${taxonomy}[]`, term));
+    });
+
+    const results = document.querySelector("[data-own-agenda-results]");
+    const nav = document.querySelector("[data-own-agenda-cal-nav]");
+    if (results) results.style.opacity = "0.4";
+
+    try {
+      const response = await fetch(`${calendarConfig.endpoint}?${params.toString()}`);
+      const data = await response.json();
+      if (!data.success) return;
+      if (results) results.innerHTML = data.html;
+      if (nav) nav.innerHTML = data.nav_html;
+      this.calendarMonth = data.month;
+    } catch (error) {
+      console.error("Error loading agenda month:", error);
     } finally {
       this.loading = false;
       if (results) results.style.opacity = "";
