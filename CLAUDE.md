@@ -437,10 +437,11 @@ property Gutenberg already emits for a palette entry
 stays dynamic per site. Save Tailwind utilities for structural/neutral
 styling that doesn't need to vary by brand.
 
-The custom `theme_color_selector` ACF field type
-(`inc/scf/color-selector.php`) — for a _block's own_ colour field, e.g. "Achtergrondkleur" —
+The custom `own_color_palette` ACF field type
+(`inc/scf/color-palette.php`) — for a _block's own_ colour field, e.g. "Achtergrondkleur" —
 and the TinyMCE colour sync (`inc/scf/custom-color-palette.php`) both read the
-palette via `wp_get_global_settings(['color', 'palette'])`, the same resolved
+palette via `ownframework_get_theme_json_colors()` (that same file), which
+resolves it with `wp_get_global_settings(['color', 'palette'])`, the same
 source Gutenberg's own pickers use. A colour a client adds via Ontwerp shows
 up in both automatically.
 
@@ -644,7 +645,7 @@ taxonomies.json`, menu slug `vacature-taxonomieen` — merged from two
   settings" to an editor) holds one "group" field per taxonomy
   (`acf-json/group_own_vacature_taxonomies.json`, an `enabled` toggle + a
   raw-SVG `icon` textarea) plus the site's application settings
-  (`acf-json/group_own_vacature_application.json`): "Sollicitatiemethode"
+  (in `acf-json/group_own_vacature_taxonomies.json`): "Sollicitatiemethode"
   (`form`/`url`) and a Forminator form ID — one site-wide choice, not
   per-vacancy. A per-post `application_url` override still exists for the
   `url` method, read explicitly by `blocks/vacature-apply/render.php`.
