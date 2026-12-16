@@ -48,10 +48,13 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 	}
 
 	// ── Main query (title + content + excerpt via 's') ──────────────────────
+	// No password-protected posts, for anyone: WP_Query only hides them from
+	// logged-out users, and the cached response below is shared by everyone.
 	// no_found_rows: only ->posts is used, so skip WP_Query's found-rows count.
 	$query = new WP_Query([
 		'post_type' => $config['post_types'],
 		'post_status' => 'publish',
+		'has_password' => false,
 		'posts_per_page' => (int) $config['per_page'],
 		's' => $term,
 		'no_found_rows' => true,
@@ -65,6 +68,7 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 		$acf_query = new WP_Query([
 			'post_type' => $config['post_types'],
 			'post_status' => 'publish',
+			'has_password' => false,
 			'posts_per_page' => (int) $config['per_page'],
 			'meta_query' => $meta_query,
 			'fields' => 'ids',
@@ -83,6 +87,7 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 			'post__in' => $extra_ids,
 			'post_type' => $config['post_types'],
 			'post_status' => 'publish',
+			'has_password' => false,
 			'posts_per_page' => count($extra_ids),
 			'orderby' => 'post__in',
 			'no_found_rows' => true,
