@@ -40,6 +40,19 @@ function ownframework_agenda_sync_sort_meta($post_id): void
         return;
     }
 
+    ownframework_agenda_write_sort_meta($post_id);
+}
+
+/**
+ * The sort pair for one moment, computed but not written — split out of
+ * ownframework_agenda_sync_sort_meta() so code that writes the fields itself
+ * (inc/agenda-sync/, which uses update_field(): acf/save_post never fires
+ * there) can keep agenda_sort_start/_end correct through the exact same rule.
+ *
+ * @return array{start: string, end: string} Ymd strings, '' when unset.
+ */
+function ownframework_agenda_compute_sort_dates(int $post_id): array
+{
     $event_type = get_field('event_type', $post_id) ?: 'single';
 
     if ($event_type === 'multi') {
@@ -50,8 +63,15 @@ function ownframework_agenda_sync_sort_meta($post_id): void
         $end = $start;
     }
 
-    update_post_meta($post_id, 'agenda_sort_start', $start);
-    update_post_meta($post_id, 'agenda_sort_end', $end);
+    return ['start' => (string) $start, 'end' => (string) $end];
+}
+
+function ownframework_agenda_write_sort_meta(int $post_id): void
+{
+    $dates = ownframework_agenda_compute_sort_dates($post_id);
+
+    update_post_meta($post_id, 'agenda_sort_start', $dates['start']);
+    update_post_meta($post_id, 'agenda_sort_end', $dates['end']);
 }
 
 /**
