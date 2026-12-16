@@ -11,7 +11,13 @@ defined('ABSPATH') || exit();
  */
 function ownframework_agenda_map_event(array $event, array $settings): array
 {
-    $title = $event['summary'] !== '' ? $event['summary'] : __('(zonder titel)', 'own-framework');
+    // Titles are plain text. WordPress filters a title on save only for users
+    // without unfiltered_html, so a super admin's import would otherwise store
+    // whatever markup the external calendar holds.
+    $title = sanitize_text_field($event['summary']);
+    if ($title === '') {
+        $title = __('(zonder titel)', 'own-framework');
+    }
     $start_time = '';
     $end_time = '';
 
