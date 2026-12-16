@@ -94,6 +94,12 @@ release workflow uses that section as the release notes.
   corners, and those corners, the windows and the list rows follow Thema
   opties → Stijlen → Radius (square on "Geen"). The category stripe is cut
   off cleanly by the corner instead of bending along it.
+- Agenda calendar, list view (always on phones): a period that began in an
+  earlier month (a vacation from December, seen in January) sits under
+  "Loopt nog" at the top instead of looking as if it starts on the 1st. The
+  previous and next month are also linked under the list, so a long month
+  doesn't need scrolling back up, and "Vandaag" scrolls to today — in the
+  current month too.
 - Agenda: a multi-day moment with an end date before its start date now ends
   on its start date instead of disappearing from every list.
 

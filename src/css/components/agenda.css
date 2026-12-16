@@ -247,9 +247,66 @@
     display: block;
   }
 
-  .own-agenda--calendar[data-view="month"] .own-agenda-cal__list {
+  .own-agenda--calendar[data-view="month"] .own-agenda-cal__list,
+  .own-agenda--calendar[data-view="month"] .own-agenda-cal__list-nav,
+  .own-agenda--calendar[data-view="month"] .own-agenda-cal__today.is-current {
     display: none;
   }
+}
+
+/* Scroll targets ("Vandaag", the month links under the list): clear of the
+   sticky header. */
+.own-agenda--calendar,
+.own-agenda-cal__list-day {
+  scroll-margin-top: 6rem;
+}
+
+/* "Loopt nog": periods that began before this month (a vacation from
+   December, seen in January), above the first day. Items line up with the
+   day rows' items (date column 3rem + gap 1rem). */
+.own-agenda-cal__list-ongoing {
+  padding-left: 4rem;
+}
+
+.own-agenda-cal__list-ongoing-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--own-agenda-card-text-color);
+}
+
+/* Previous/next month under a long list. */
+.own-agenda-cal__list-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(0 0 0 / 0.1);
+}
+
+.own-agenda-cal__list-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--own-agenda-card-title-color);
+  text-decoration: none;
+}
+
+.own-agenda-cal__list-nav-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.own-agenda-cal__list-nav-link:focus-visible {
+  outline: 2px solid var(--own-agenda-accent, var(--own-agenda-accent-fallback));
+  outline-offset: 2px;
+  border-radius: var(--radius-sm, 0.25rem);
 }
 
 .own-agenda-cal__weekdays {

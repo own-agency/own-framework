@@ -59,6 +59,19 @@ const calendarConfig = calendarEl ? JSON.parse(calendarEl.dataset.ownAgendaCalen
 // can never overwrite the month the visitor went to last.
 let calendarRequest = null;
 
+// "today": the list's first day from today on ([data-own-agenda-today], set by
+// parts/calendar.php in the current month), only while the list is what
+// shows — phones, or "Lijst" on a wider screen; the month grid marks today
+// itself. "top": the calendar's own top.
+function scrollCalendar(target) {
+  const list = calendarEl.querySelector(".own-agenda-cal__list");
+  const listShown = list && list.offsetParent !== null;
+  const el = target === "today" ? (listShown ? calendarEl.querySelector("[data-own-agenda-today]") : null) : calendarEl;
+  if (!el) return;
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+}
+
 const initialFilters = {};
 Object.keys(taxonomyFilters).forEach((key) => {
   initialFilters[key] = Array.isArray(activeTerms[key]) ? [...activeTerms[key]] : [];
@@ -95,8 +108,18 @@ Alpine.store("agendaFilters", {
         const month = link.dataset.ownAgendaMonth || new URL(link.href, window.location.href).searchParams.get("maand");
         if (!month) return;
         event.preventDefault();
+        // "Vandaag" jumps to today in the list; the month links under the
+        // list bring the new month in from its top.
+        let scrollTo = null;
+        if (link.hasAttribute("data-own-agenda-today-link")) scrollTo = "today";
+        else if (link.closest("[data-own-agenda-results]")) scrollTo = "top";
+        if (scrollTo === "today" && month === this.calendarMonth) {
+          scrollCalendar("today");
+          return;
+        }
         this.calendarMonth = month;
-        this.apply();
+        // Only once this month is really in (a newer click aborts this one).
+        this.applyCalendar().then(() => scrollTo && !this.loading && this.calendarMonth === month && scrollCalendar(scrollTo));
         return;
       }
       const button = event.target.closest("[data-own-agenda-page]");

@@ -958,7 +958,11 @@ arrives via innerHTML): every moment opens a native `popover`, which
 `src/js/scripts/agenda-calendar.js` places beside the clicked item with a
 caret (`.is-anchored`, `data-side`); without that script it falls back to
 centred, which needs explicit `margin: auto` because Tailwind's preflight
-zeroes it. Below md the list always shows. `$store.agendaFilters` switches to `applyCalendar()` when
+zeroes it. Below md the list always shows. In the list, moments that began
+before the month go under "Loopt nog" (`ongoing`), not on the 1st; under the
+list a prev/next month nav (same `data-own-agenda-month` links); "Vandaag"
+(`data-own-agenda-today-link`) scrolls to `[data-own-agenda-today]`, the first
+list day from today on, only while the list is visible. `$store.agendaFilters` switches to `applyCalendar()` when
 `[data-own-agenda-calendar]` exists, and writes `maand` instead of
 periode/month/paged to the URL (plus `search`); a newer month request
 aborts the one in flight. **One agenda block per archive template**: the

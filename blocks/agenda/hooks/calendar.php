@@ -450,13 +450,21 @@ function ownframework_agenda_render_calendar(DateTimeImmutable $month, array $pa
         fn (array $event): bool => $event['end'] >= $month->format('Ymd') && $event['start'] <= $last->format('Ymd')
     ));
 
+    // In the list, a period that began before this month is shown apart
+    // ("Loopt nog") instead of on the 1st, where it would look as if it
+    // starts then. The grid draws it as a bar from the first column anyway.
+    $first = $month->format('Ymd');
+    $ongoing = array_values(array_filter($in_month, fn (array $event): bool => $event['start'] < $first));
+    $starting = array_values(array_filter($in_month, fn (array $event): bool => $event['start'] >= $first));
+
     $label = ucfirst(wp_date('F Y', $month->getTimestamp()));
     $args = [
         'month' => $month,
         'label' => $label,
         'parsed' => $parsed,
         'weeks' => $in_month ? ownframework_agenda_calendar_weeks($month, $events) : [],
-        'days' => ownframework_agenda_calendar_days($month, $in_month),
+        'days' => ownframework_agenda_calendar_days($month, $starting),
+        'ongoing' => $ongoing,
         'nearest' => $in_month ? null : ownframework_agenda_calendar_nearest_month($month, $parsed),
         'legend' => ownframework_agenda_calendar_legend($in_month),
     ];

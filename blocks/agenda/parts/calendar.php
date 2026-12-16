@@ -17,7 +17,8 @@ defined('ABSPATH') || exit();
  * text colour for on top of it as --own-cal-ev-text); without a category the
  * CSS falls back to the block's accent colour.
  *
- * $args: month (DateTimeImmutable), label, parsed, weeks, days, nearest,
+ * $args: month (DateTimeImmutable), label, parsed, weeks, days (moments by
+ * start day, from this month on), ongoing (began before this month), nearest,
  * legend, part.
  */
 
@@ -42,9 +43,8 @@ if (($args['part'] ?? '') === 'nav') :
             <?= ownframework_get_icon('chevron-right', 'w-4 h-4'); ?>
         </a>
         <h2 class="own-agenda-cal__title" aria-live="polite"><?= esc_html($label); ?></h2>
-        <?php if ($month->format('Y-m') !== $current->format('Y-m')) : ?>
-            <a href="<?= esc_url(ownframework_agenda_calendar_url($current, $parsed)); ?>" data-own-agenda-month="<?= esc_attr($current->format('Y-m')); ?>" class="own-agenda-cal__today"><?php esc_html_e('Vandaag', 'own-framework'); ?></a>
-        <?php endif; ?>
+        <?php // Also in the current month: in the list it scrolls to today (src/js/scripts/agenda-filter.js). ?>
+        <a href="<?= esc_url(ownframework_agenda_calendar_url($current, $parsed)); ?>" data-own-agenda-month="<?= esc_attr($current->format('Y-m')); ?>" data-own-agenda-today-link class="own-agenda-cal__today<?= $month->format('Y-m') === $current->format('Y-m') ? ' is-current' : ''; ?>"><?php esc_html_e('Vandaag', 'own-framework'); ?></a>
     </div>
     <?php
     return;
@@ -52,8 +52,9 @@ endif;
 
 $weeks = $args['weeks'];
 $days = $args['days'];
+$ongoing = $args['ongoing'] ?? [];
 
-if (!$days) :
+if (!$days && !$ongoing) :
     $filtered = !empty(array_filter($parsed['tax_terms'])) || $parsed['search'] !== '';
     /** @var DateTimeImmutable|null $nearest */
     $nearest = $args['nearest'];
@@ -238,25 +239,14 @@ $popover_events = [];
     <?php endforeach; ?>
 </div>
 
-<ol class="own-agenda-cal__list">
-    <?php foreach ($days as $ymd => $day) :
-        $timestamp = $day['date']->getTimestamp();
-        // Ymd array keys come back as ints, so compare as strings.
-        $is_today = (string) $ymd === current_time('Ymd');
-        ?>
-        <li class="own-agenda-cal__list-day<?= $is_today ? ' is-today' : ''; ?>">
-            <div class="own-agenda-cal__list-date" aria-hidden="true">
-                <span class="own-agenda-cal__list-weekday"><?= esc_html(wp_date('D', $timestamp)); ?></span>
-                <span class="own-agenda-cal__list-daynum"><?= esc_html($day['date']->format('j')); ?></span>
-                <span class="own-agenda-cal__list-month"><?= esc_html(wp_date('M', $timestamp)); ?></span>
-            </div>
-            <div class="min-w-0 flex-1">
-                <p class="sr-only"><?= esc_html(wp_date('l j F', $timestamp)); ?></p>
-                <ul class="own-agenda-cal__list-items">
-                    <?php foreach ($day['events'] as $event) :
-                        $tag = $event['url'] !== '' ? 'a' : 'div';
-                        $style = $color_style($event);
-                        ?>
+<?php
+/**
+ * One moment in the list (also used by the "Loopt nog" block).
+ */
+$list_item = function (array $event) use ($color_style, $meta_line): void {
+    $tag = $event['url'] !== '' ? 'a' : 'div';
+    $style = $color_style($event);
+    ?>
                         <li>
                             <<?= $tag; ?> class="own-agenda-cal__item own-agenda-surface<?= $tag === 'a' ? ' is-link' : ''; ?>"<?= $tag === 'a' ? ' href="' . esc_url($event['url']) . '"' : ''; ?><?= $style !== '' ? ' style="' . esc_attr($style) . '"' : ''; ?>>
                                 <div class="min-w-0 flex-1">
@@ -278,12 +268,67 @@ $popover_events = [];
                                 <?php endif; ?>
                             </<?= $tag; ?>>
                         </li>
-                    <?php endforeach; ?>
+    <?php
+};
+
+$today = current_time('Ymd');
+$today_anchor_set = false;
+?>
+
+<ol class="own-agenda-cal__list">
+    <?php if ($ongoing) : ?>
+        <li class="own-agenda-cal__list-ongoing">
+            <p class="own-agenda-cal__list-ongoing-label"><?php esc_html_e('Loopt nog', 'own-framework'); ?></p>
+            <ul class="own-agenda-cal__list-items">
+                <?php foreach ($ongoing as $event) {
+                    $list_item($event);
+                } ?>
+            </ul>
+        </li>
+    <?php endif; ?>
+    <?php foreach ($days as $ymd => $day) :
+        $timestamp = $day['date']->getTimestamp();
+        // Ymd array keys come back as ints, so compare as strings.
+        $is_today = (string) $ymd === $today;
+        // "Vandaag" scrolls here: today, or the first day after it that has
+        // something (only within the current month).
+        $is_anchor = !$today_anchor_set && (string) $ymd >= $today && $month->format('Ym') === substr($today, 0, 6);
+        $today_anchor_set = $today_anchor_set || $is_anchor;
+        ?>
+        <li class="own-agenda-cal__list-day<?= $is_today ? ' is-today' : ''; ?>"<?= $is_anchor ? ' data-own-agenda-today' : ''; ?>>
+            <div class="own-agenda-cal__list-date" aria-hidden="true">
+                <span class="own-agenda-cal__list-weekday"><?= esc_html(wp_date('D', $timestamp)); ?></span>
+                <span class="own-agenda-cal__list-daynum"><?= esc_html($day['date']->format('j')); ?></span>
+                <span class="own-agenda-cal__list-month"><?= esc_html(wp_date('M', $timestamp)); ?></span>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="sr-only"><?= esc_html(wp_date('l j F', $timestamp)); ?></p>
+                <ul class="own-agenda-cal__list-items">
+                    <?php foreach ($day['events'] as $event) {
+                        $list_item($event);
+                    } ?>
                 </ul>
             </div>
         </li>
     <?php endforeach; ?>
 </ol>
+
+<?php
+// A long month in the list: the next/previous month without scrolling back
+// up. Same data-own-agenda-month links as the nav, so the store handles them.
+$prev = $month->modify('-1 month');
+$next = $month->modify('+1 month');
+?>
+<nav class="own-agenda-cal__list-nav" aria-label="<?php esc_attr_e('Andere maand', 'own-framework'); ?>">
+    <a href="<?= esc_url(ownframework_agenda_calendar_url($prev, $parsed)); ?>" data-own-agenda-month="<?= esc_attr($prev->format('Y-m')); ?>" class="own-agenda-cal__list-nav-link">
+        <?= ownframework_get_icon('chevron-right', 'w-4 h-4 rotate-180'); ?>
+        <span><?= esc_html(ucfirst(wp_date('F Y', $prev->getTimestamp()))); ?></span>
+    </a>
+    <a href="<?= esc_url(ownframework_agenda_calendar_url($next, $parsed)); ?>" data-own-agenda-month="<?= esc_attr($next->format('Y-m')); ?>" class="own-agenda-cal__list-nav-link">
+        <span><?= esc_html(ucfirst(wp_date('F Y', $next->getTimestamp()))); ?></span>
+        <?= ownframework_get_icon('chevron-right', 'w-4 h-4'); ?>
+    </a>
+</nav>
 
 <?php if ($args['legend']) : ?>
     <ul class="own-agenda-cal__legend" aria-label="<?php esc_attr_e('Kleuren per categorie', 'own-framework'); ?>">
