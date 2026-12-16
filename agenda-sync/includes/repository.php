@@ -91,6 +91,11 @@ function ownframework_agenda_apply(array $mapped, array $uid_map, string $source
 
     if (in_array($action, ['unchanged', 'locked'], true)) {
         update_post_meta($post_id, '_agenda_source_seen', $run_time);
+        // A feed takes over an imported moment even when nothing changed, or
+        // it could never be removed when it later leaves the feed.
+        if ($action === 'unchanged' && $source === 'ics-feed') {
+            update_post_meta($post_id, '_agenda_source', $source);
+        }
         return ['action' => $action, 'post_id' => $post_id];
     }
     if ($action === 'trashed') {

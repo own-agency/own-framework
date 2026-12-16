@@ -39,3 +39,27 @@ WP_CLI::add_command('own-agenda import', function (array $args, array $assoc): v
         $counts['create'], $counts['update'], $counts['unchanged'], $counts['locked'], $counts['trashed'], $counts['error']
     ));
 });
+
+/**
+ * wp own-agenda sync [--dry-run] [--force]
+ *
+ * One run of the feed, as the hourly cron does it. --force skips the "less
+ * than half the events of last time" stop.
+ */
+WP_CLI::add_command('own-agenda sync', function (array $args, array $assoc): void {
+    if (!ownframework_agenda_feature_enabled('sync')) {
+        WP_CLI::error('Agenda-koppeling staat uit voor deze site (Ontwikkelaar-pagina).');
+    }
+
+    $result = ownframework_agenda_run_sync(!empty($assoc['dry-run']), !empty($assoc['force']));
+
+    if (!$result['ok']) {
+        WP_CLI::error($result['message']);
+    }
+    foreach ($result['counts'] as $action => $count) {
+        WP_CLI::log("  {$action}: {$count}");
+    }
+    WP_CLI::log("  naar prullenbak: {$result['removed']}");
+    WP_CLI::log("  weg uit agenda maar bewaard: {$result['kept']}");
+    WP_CLI::success($result['dry_run'] ? 'Dry run: niets opgeslagen.' : 'Klaar.' . ($result['message'] !== '' ? ' ' . $result['message'] : ''));
+});

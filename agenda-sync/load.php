@@ -14,6 +14,7 @@
  *   includes/mapper.php         event → velden van een agenda-moment
  *   includes/repository.php     aanmaken/bijwerken op UID
  *   includes/admin-page.php     Agenda → Importeren
+ *   includes/sync.php           de koppeling: elk uur ophalen, cron, log
  *   includes/editor-fields.php  "Niet meer bijwerken" op gekoppelde momenten
  *   includes/cli.php            wp own-agenda …
  */
@@ -28,4 +29,5 @@ require_once OWNFRAMEWORK_AGENDA_SYNC_DIR . '/includes/mapper.php';
 require_once OWNFRAMEWORK_AGENDA_SYNC_DIR . '/includes/repository.php';
 require_once OWNFRAMEWORK_AGENDA_SYNC_DIR . '/includes/editor-fields.php';
 require_once OWNFRAMEWORK_AGENDA_SYNC_DIR . '/includes/admin-page.php';
+require_once OWNFRAMEWORK_AGENDA_SYNC_DIR . '/includes/sync.php';
 require_once OWNFRAMEWORK_AGENDA_SYNC_DIR . '/includes/cli.php';
