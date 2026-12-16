@@ -224,8 +224,8 @@ $popover_events = [];
 
             <?php if ($event['url'] !== '') : ?>
                 <div class="own-agenda-cal-popover__actions">
-                    <a href="<?= esc_url($event['url']); ?>" class="wp-element-button wp-block-button__link own-agenda-cal-popover__button">
-                        <?php esc_html_e('Bekijk moment', 'own-framework'); ?>
+                    <a href="<?= esc_url($event['url']); ?>" class="own-agenda-cal-popover__link">
+                        <?php esc_html_e('Moment bekijken', 'own-framework'); ?>
                         <?= ownframework_get_icon('arrow-right', 'w-4 h-4'); ?>
                     </a>
                 </div>

@@ -45,8 +45,8 @@ release workflow uses that section as the release notes.
   category gets a distinct colour automatically (all readable with white
   text); "Kleur in de kalender" on a category picks one of the theme colours
   instead. Clicking a moment opens a window next to it, like Outlook: date
-  and time, categories, text and — for a moment with its own page — a
-  "Bekijk moment" button in the site's own button style.
+  and time, categories, text and — for a moment with its own page — the
+  same "Moment bekijken" link as on the cards.
 - Agenda-koppeling: category rules that point at a category that doesn't
   exist no longer fail silently. The settings show which categories are
   missing and can create them on save (after checking for typos), and saving
