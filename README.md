@@ -41,7 +41,7 @@ blocks, a full vacancy (`vacancy` CPT) block set — archive/single hero,
 results grid, apply CTA, a featured-vacancies block for regular pages — and
 a full agenda (`agenda` CPT) block set the same way — archive hero + a
 filterable/sortable results grid with a list/grid toggle, single-moment
-hero, an optional signup CTA, a featured-moments block for regular pages);
+hero, a share bar with optional signup, a featured-moments block for regular pages);
 `patterns/` and every `template-parts/` subfolder still start empty.
 See `STRUCTURE.md` for the full picture.
 

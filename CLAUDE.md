@@ -12,7 +12,7 @@ Custom blocks (`blocks/hero`, `blocks/cta`, `blocks/content-blok`,
 `blocks/vacatures`, `blocks/vacature-single-hero`, `blocks/vacature-apply`,
 `blocks/vacatures-uitgelicht`, `blocks/faqs`, `blocks/zijbalk-navigatie`,
 `blocks/header*`, `blocks/footer*`, `blocks/agenda-hero`, `blocks/agenda`,
-`blocks/agenda-single-hero`, `blocks/agenda-aanmelden`,
+`blocks/agenda-single-hero`, `blocks/agenda-share`,
 `blocks/agenda-uitgelicht`, `blocks/verhaal-hero`, `blocks/verhalen`,
 `blocks/verhaal-single-hero`, `blocks/verhaal-share`,
 `blocks/verhalen-uitgelicht`) already exist and are the reference
@@ -768,7 +768,7 @@ rather than the generic `own-framework` one:
   `initOnAppearance()`, dual-enqueued (`main.js` + `editor-scripts.js`) same
   as every other Swiper block (Traps #8).
 
-## Agenda (the `agenda` CPT: taxonomy, sort meta, templates, three blocks)
+## Agenda (the `agenda` CPT: taxonomy, sort meta, templates, five blocks)
 
 `agenda` is for one-off/recurring school moments — an "eendaags" moment
 (`event_date`, optionally with `start_time`/`end_time` unless "all*day") or a
@@ -807,9 +807,9 @@ same as vacancy's own pair:
   settings (height, content alignment, breadcrumbs, background/text colour)
   and independent placement, without either block's own concerns leaking into
   the other's attributes.
-- `templates/single-agenda.html` — `acf/agenda-single-hero`, then the same
-  66.66%/33.33% `core/columns` split as `single-vacancy.html`, content left,
-  `acf/agenda-aanmelden` right.
+- `templates/single-agenda.html` — `acf/agenda-single-hero`, then
+  `core/post-content`, then `acf/agenda-share` (signup and share bar in one
+  card under the content).
 
 **Five blocks**, all under their own `own-framework-agenda` block category:
 
@@ -887,16 +887,10 @@ agenda-filter.js`'s own default `sortBy` reflect that. A "meerdaags" moment
   `dateBadgeColor` attribute too, same relationship to `badgeAccentColor`
   (the category badges' colour) as `acf/agenda`'s own `dateBadgeColor` has to
   `accentColor` — a separate, optional override rather than a forced split.
-- **`acf/agenda-aanmelden`** — the signup CTA card, mirrors `acf/
-vacature-apply`'s InnerBlocks-intro-plus-data-driven-button shape (external
-  link vs. a Forminator-modal button, same `shortcode_exists('forminator_
-form')` guard), but renders NOTHING at all when `signup_enabled` is off for
-  that moment (`return;` before any markup) — deliberately, since not every
-  moment needs signup, unlike vacancy's apply flow which is always on. This
-  also means the block appears empty while editing `templates/
-single-agenda.html` itself in the Site Editor (no real moment as context to
-  read `signup_enabled` from) — expected, not a bug; preview against an
-  actual agenda post with signup enabled to see it render.
+- **`acf/agenda-share`** — one card under the content holding the "Aanmelden
+  mogelijk" part (only when signup is on for the moment, via
+  `ownframework_agenda_get_signup()`) and the share row (plain share-intent
+  links plus "Link kopiëren"), same card recipe as `acf/news-share`.
 - **`acf/agenda-uitgelicht`** — a structural 1:1 port of `acf/
 vacatures-uitgelicht` (same InnerBlocks intro, grid/slider "Weergave" toggle,
   prev/next nav + optional pagination dots next to the intro, editor-vs-
@@ -1077,7 +1071,7 @@ same as the other two CPTs' pairs:
   SAME 66.66%/33.33% `core/columns` split as `single-vacancy.html`/
   `single-agenda.html`: `core/post-content` in the 2/3 column, `acf/
 verhaal-share` in the sticky 1/3 column. This CPT has no per-post CTA block
-  equivalent to `acf/vacature-apply`/`acf/agenda-aanmelden` to put in that
+  equivalent to `acf/vacature-apply` to put in that
   sidebar slot, so the share bar fills it instead of sitting under the
   content the way `acf/news-share`/`acf/vacature-share`/`acf/agenda-share`
   each do in their own templates — see that block's own docblock.

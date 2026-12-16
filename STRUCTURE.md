@@ -8,7 +8,7 @@ holds a growing set of custom blocks (`hero`, `cta`, `content-blok`,
 `vacatures`, `vacature-single-hero`, `vacature-apply`,
 `vacatures-uitgelicht`, `faqs`, `zijbalk-navigatie`,
 `header*`, `footer*`, `agenda-hero`, `agenda`, `agenda-single-hero`,
-`agenda-aanmelden`, `agenda-uitgelicht`)
+`agenda-share`, `agenda-uitgelicht`)
 that double as the reference implementations for the
 conventions below. `template-parts/components/empty-state.php` is the first
 shared part (nine blocks use it, see CLAUDE.md "Empty states").
@@ -78,7 +78,7 @@ own-framework/
 │                             zijbalk-navigatie, header/header-topbar,
 │                             footer/footer-bottom/footer-contact/
 │                             footer-cta/footer-menu, agenda-hero, agenda,
-│                             agenda-single-hero, agenda-aanmelden,
+│                             agenda-single-hero, agenda-share,
 │                             agenda-uitgelicht, verhaal-hero, verhalen,
 │                             verhaal-single-hero, verhaal-share,
 │                             verhalen-uitgelicht.
