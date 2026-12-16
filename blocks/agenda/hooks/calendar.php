@@ -15,6 +15,41 @@ defined('ABSPATH') || exit();
 
 const OWNFRAMEWORK_AGENDA_CALENDAR_LANES = 3;
 
+/**
+ * Category colours when a category has none of its own (field "Kleur in de
+ * kalender", acf-json/group_own_agenda_categorie_kleur.json). Each passes
+ * WCAG AA with white text, and as a 16% tint under its own darkened shade.
+ */
+const OWNFRAMEWORK_AGENDA_CALENDAR_PALETTE = ['#2563eb', '#c2410c', '#047857', '#7c3aed', '#be185d', '#0e7490', '#b91c1c', '#4d7c0f'];
+
+/**
+ * A category's own colour, else the palette colour for its place in creation
+ * order (term ID order): the first categories get the most distinct colours,
+ * a new one takes the next, renaming changes nothing. Only deleting a
+ * category shifts the ones created after it — set a colour on a category to
+ * pin it.
+ */
+function ownframework_agenda_term_color(WP_Term $term): string
+{
+    static $cache = [];
+    static $order = null;
+
+    if (!isset($cache[$term->term_id])) {
+        $own = function_exists('get_field') ? sanitize_hex_color((string) get_field('agenda_categorie_kleur', $term)) : '';
+        if (!$own) {
+            if ($order === null) {
+                $ids = get_terms(['taxonomy' => $term->taxonomy, 'hide_empty' => false, 'fields' => 'ids', 'orderby' => 'term_id', 'order' => 'ASC']);
+                $order = is_array($ids) ? array_flip(array_map('intval', $ids)) : [];
+            }
+            $palette = OWNFRAMEWORK_AGENDA_CALENDAR_PALETTE;
+            $own = $palette[($order[$term->term_id] ?? $term->term_id) % count($palette)];
+        }
+        $cache[$term->term_id] = $own;
+    }
+
+    return $cache[$term->term_id];
+}
+
 function ownframework_agenda_get_configured_display_style(): string
 {
     static $style = null;
@@ -125,6 +160,29 @@ function ownframework_agenda_calendar_events(string $from, string $to, array $pa
         $start_time = !$multi && !get_field('all_day', $id) ? (string) get_field('start_time', $id) : '';
         $end_time = $start_time !== '' ? (string) get_field('end_time', $id) : '';
         $terms = get_the_terms($id, 'agenda-categorie');
+        $terms = is_array($terms) ? $terms : [];
+        // A moment takes its first category's colour; none = the block's
+        // accent colour (CSS fallback when "color" is empty).
+        $color = $terms ? ownframework_agenda_term_color($terms[0]) : '';
+        $timestamp = (new DateTimeImmutable($start, wp_timezone()))->getTimestamp();
+        $days = (int) (new DateTimeImmutable(max($start, $end)))->diff(new DateTimeImmutable($start))->days + 1;
+
+        if ($days > 1) {
+            $date_label = ownframework_agenda_format_date($id);
+            /* translators: %d: number of days */
+            $time_label = sprintf(_n('%d dag', '%d dagen', $days, 'own-framework'), $days);
+        } else {
+            $date_label = ucfirst(wp_date('l j F Y', $timestamp));
+            if ($start_time !== '' && $end_time !== '') {
+                /* translators: 1: start time, 2: end time */
+                $time_label = sprintf(__('%1$s tot %2$s', 'own-framework'), substr($start_time, 0, 5), substr($end_time, 0, 5));
+            } elseif ($start_time !== '') {
+                /* translators: %s: start time */
+                $time_label = sprintf(__('Vanaf %s', 'own-framework'), substr($start_time, 0, 5));
+            } else {
+                $time_label = __('Hele dag', 'own-framework');
+            }
+        }
 
         $events[] = [
             'id' => $id,
@@ -136,9 +194,16 @@ function ownframework_agenda_calendar_events(string $from, string $to, array $pa
             'time' => substr($start_time, 0, 5),
             'time_range' => $start_time !== '' ? substr($start_time, 0, 5) . ($end_time !== '' ? '–' . substr($end_time, 0, 5) : '') : '',
             'caption' => ownframework_agenda_format_date($id),
-            'terms' => is_array($terms) ? wp_list_pluck($terms, 'name') : [],
+            'terms' => wp_list_pluck($terms, 'name'),
+            'term_list' => array_map(fn (WP_Term $term): array => ['name' => $term->name, 'color' => ownframework_agenda_term_color($term)], $terms),
+            'color' => $color,
+            'color_text' => $color !== '' && function_exists('ownframework_color_is_light') && ownframework_color_is_light($color) ? '#111827' : '#ffffff',
+            'date_label' => $date_label,
+            'time_label' => $time_label,
             // Only for moments without a page: the text has nowhere else to go.
-            'excerpt' => $has_page ? '' : wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content)), 40),
+            // The window shows it for every moment; for one with a page it is
+            // a teaser (its own excerpt when set), the page has the rest.
+            'excerpt' => wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_excerpt !== '' ? $post->post_excerpt : $post->post_content)), $has_page ? 25 : 40),
         ];
     }
 
@@ -284,6 +349,24 @@ function ownframework_agenda_calendar_nearest_month(DateTimeImmutable $month, ar
 }
 
 /**
+ * The categories shown this month, with their colours, in name order.
+ *
+ * @return array<string, string> name => colour
+ */
+function ownframework_agenda_calendar_legend(array $events): array
+{
+    $legend = [];
+    foreach ($events as $event) {
+        foreach ($event['term_list'] as $term) {
+            $legend[$term['name']] ??= $term['color'];
+        }
+    }
+    ksort($legend, SORT_NATURAL | SORT_FLAG_CASE);
+
+    return $legend;
+}
+
+/**
  * @return array{html: string, nav_html: string, month: string, label: string, count: int}
  */
 function ownframework_agenda_render_calendar(DateTimeImmutable $month, array $parsed): array
@@ -306,6 +389,7 @@ function ownframework_agenda_render_calendar(DateTimeImmutable $month, array $pa
         'weeks' => $in_month ? ownframework_agenda_calendar_weeks($month, $events) : [],
         'days' => ownframework_agenda_calendar_days($month, $in_month),
         'nearest' => $in_month ? null : ownframework_agenda_calendar_nearest_month($month, $parsed),
+        'legend' => ownframework_agenda_calendar_legend($in_month),
     ];
 
     ob_start();

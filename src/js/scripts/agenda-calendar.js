@@ -1,0 +1,111 @@
+/**
+ * acf/agenda calendar style: opens a moment's window (a native popover, see
+ * blocks/agenda/parts/calendar.php) next to the moment that was clicked, with
+ * a caret pointing at it, instead of centred on the screen — like a calendar
+ * app. Prefers the right side, flips left when there is no room, and keeps
+ * the window inside the viewport. Scroll or resize moves it along.
+ *
+ * Document-level listeners, because the calendar's HTML is replaced through
+ * REST on every month change. Without this script the popovers still work,
+ * centred with a backdrop.
+ */
+const SELECTOR = ".own-agenda-cal-popover";
+const GAP = 12;
+const MARGIN = 16;
+
+let lastInvoker = null;
+const invokers = new WeakMap();
+
+function place(popover) {
+  const invoker = invokers.get(popover);
+  if (!invoker || !invoker.isConnected) {
+    popover.classList.remove("is-anchored");
+    return;
+  }
+
+  const anchor = invoker.getBoundingClientRect();
+  if (anchor.width === 0 && anchor.height === 0) {
+    popover.classList.remove("is-anchored");
+    return;
+  }
+
+  popover.classList.add("is-anchored");
+  const { width, height } = popover.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+
+  // Too narrow for a window beside the moment: fall back to centred.
+  if (vw < width + 2 * MARGIN + GAP) {
+    popover.classList.remove("is-anchored");
+    return;
+  }
+
+  let side = "right";
+  let left = anchor.right + GAP;
+  if (left + width > vw - MARGIN) {
+    side = "left";
+    left = anchor.left - GAP - width;
+  }
+  left = Math.min(Math.max(left, MARGIN), vw - MARGIN - width);
+
+  const anchorMid = anchor.top + anchor.height / 2;
+  let top = anchorMid - 32;
+  top = Math.min(Math.max(top, MARGIN), Math.max(MARGIN, vh - MARGIN - height));
+
+  const caret = Math.min(Math.max(anchorMid - top, 20), height - 20);
+
+  popover.dataset.side = side;
+  popover.style.left = `${Math.round(left)}px`;
+  popover.style.top = `${Math.round(top)}px`;
+  popover.style.setProperty("--own-cal-caret-y", `${Math.round(caret)}px`);
+}
+
+function openPopovers() {
+  return document.querySelectorAll(`${SELECTOR}:popover-open`);
+}
+
+document.addEventListener(
+  "click",
+  (event) => {
+    const invoker = event.target.closest?.("[popovertarget]");
+    if (invoker && invoker.getAttribute("popovertargetaction") !== "hide") {
+      lastInvoker = invoker;
+    }
+  },
+  true,
+);
+
+document.addEventListener(
+  "toggle",
+  (event) => {
+    const popover = event.target;
+    if (!(popover instanceof HTMLElement) || !popover.matches(SELECTOR)) {
+      return;
+    }
+
+    if (event.newState === "open") {
+      const invoker =
+        lastInvoker && lastInvoker.getAttribute("popovertarget") === popover.id
+          ? lastInvoker
+          : document.querySelector(`[popovertarget="${popover.id}"]:not([popovertargetaction="hide"])`);
+      invokers.set(popover, invoker);
+      invoker?.setAttribute("aria-expanded", "true");
+      place(popover);
+    } else {
+      invokers.get(popover)?.setAttribute("aria-expanded", "false");
+    }
+  },
+  true,
+);
+
+let frame = 0;
+function reposition() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    openPopovers().forEach(place);
+  });
+}
+
+window.addEventListener("scroll", reposition, { passive: true, capture: true });
+window.addEventListener("resize", reposition, { passive: true });

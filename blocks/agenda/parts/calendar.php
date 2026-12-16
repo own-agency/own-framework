@@ -4,15 +4,21 @@ defined('ABSPATH') || exit();
 /**
  * acf/agenda's calendar style (hooks/calendar.php builds the data). Two parts,
  * because the store replaces them separately: 'nav' (month title and
- * navigation) and 'body' (month grid + day list, or the empty state).
+ * navigation) and 'body' (month grid + day list + legend, or the empty state).
  *
  * No Alpine in here — this HTML also arrives through REST and innerHTML.
- * Moments without a page open a native popover (popover / popovertarget:
- * top layer, Escape and light dismiss for free); moments with a page link
- * straight to it. The grid is hidden below md and when "Lijst" is chosen;
- * the list is the accessible reading order, the grid repeats it visually.
+ * Every moment in the grid opens a native popover (popover / popovertarget:
+ * top layer, Escape and light dismiss for free) that src/js/scripts/
+ * agenda-calendar.js anchors next to the item, Outlook-style; without that
+ * script it simply opens centred. The grid is hidden below md and when
+ * "Lijst" is chosen; the list is the accessible reading order.
  *
- * $args: month (DateTimeImmutable), label, parsed, weeks, days, nearest, part.
+ * Colours: each moment carries its category colour as --own-cal-ev (and the
+ * text colour for on top of it as --own-cal-ev-text); without a category the
+ * CSS falls back to the block's accent colour.
+ *
+ * $args: month (DateTimeImmutable), label, parsed, weeks, days, nearest,
+ * legend, part.
  */
 
 /** @var DateTimeImmutable $month */
@@ -75,7 +81,16 @@ if (!$days) :
 endif;
 
 /**
- * "Hele dag", "14:00–15:30" or the full range for a multi-day moment.
+ * Inline custom properties carrying a moment's colour ('' = accent fallback).
+ */
+$color_style = function (array $event): string {
+    return $event['color'] !== ''
+        ? '--own-cal-ev:' . $event['color'] . ';--own-cal-ev-text:' . $event['color_text']
+        : '';
+};
+
+/**
+ * "Hele dag", "14:00–15:30 uur" or the full range for a multi-day moment.
  */
 $meta_line = function (array $event): string {
     if ($event['start'] !== $event['end']) {
@@ -84,8 +99,8 @@ $meta_line = function (array $event): string {
     return $event['time_range'] !== '' ? $event['time_range'] . ' ' . __('uur', 'own-framework') : __('Hele dag', 'own-framework');
 };
 
-$popover_events = [];
 $uid = wp_unique_id('own-agenda-cal-');
+$popover_events = [];
 ?>
 <div class="own-agenda-cal__grid">
     <div class="own-agenda-cal__weekdays" aria-hidden="true">
@@ -102,6 +117,9 @@ $uid = wp_unique_id('own-agenda-cal-');
                 $day['today'] && $classes[] = 'is-today';
                 $day['weekend'] && $classes[] = 'is-weekend';
                 $timestamp = $day['date']->getTimestamp();
+                foreach ($day['events'] as $event) {
+                    $popover_events[$event['id']] = $event;
+                }
                 ?>
                 <div class="<?= esc_attr(implode(' ', $classes)); ?>" style="grid-column:<?= $index + 1; ?>">
                     <span class="own-agenda-cal__daynum"<?= $day['today'] ? ' aria-current="date"' : ''; ?>>
@@ -118,46 +136,45 @@ $uid = wp_unique_id('own-agenda-cal-');
                 $classes = ['own-agenda-cal__event', $segment['bar'] ? 'own-agenda-cal__event--bar' : 'own-agenda-cal__event--day'];
                 $segment['before'] && $classes[] = 'is-before';
                 $segment['after'] && $classes[] = 'is-after';
-                $style = sprintf('grid-column:%d / span %d;grid-row:%d', $segment['col'] + 1, $segment['span'], $segment['lane'] + 2);
-                $inner = (!$segment['bar'] && $event['time'] !== '' ? '<span class="own-agenda-cal__time">' . esc_html($event['time']) . '</span> ' : '')
-                    . '<span class="own-agenda-cal__event-title">' . esc_html($event['title']) . '</span>'
-                    . '<span class="sr-only">, ' . esc_html($event['caption']) . '</span>';
-                if ($event['url'] !== '') :
-                    $classes[] = 'is-link'; ?>
-                    <a href="<?= esc_url($event['url']); ?>" class="<?= esc_attr(implode(' ', $classes)); ?>" style="<?= esc_attr($style); ?>" title="<?= esc_attr($event['title']); ?>"><?= $inner; ?></a>
-                <?php else :
-                    $popover_events[$event['id']] = $event; ?>
-                    <button type="button" popovertarget="<?= esc_attr("{$uid}-e{$event['id']}"); ?>" class="<?= esc_attr(implode(' ', $classes)); ?>" style="<?= esc_attr($style); ?>" title="<?= esc_attr($event['title']); ?>"><?= $inner; ?></button>
-                <?php endif;
-            endforeach; ?>
+                $style = sprintf('grid-column:%d / span %d;grid-row:%d;', $segment['col'] + 1, $segment['span'], $segment['lane'] + 2) . $color_style($event);
+                ?>
+                <button type="button" popovertarget="<?= esc_attr("{$uid}-e{$event['id']}"); ?>" class="<?= esc_attr(implode(' ', $classes)); ?>" style="<?= esc_attr($style); ?>" title="<?= esc_attr($event['title']); ?>">
+                    <?php if (!$segment['bar'] && $event['time'] !== '') : ?>
+                        <span class="own-agenda-cal__time"><?= esc_html($event['time']); ?></span>
+                    <?php endif; ?>
+                    <span class="own-agenda-cal__event-title"><?= esc_html($event['title']); ?></span>
+                    <span class="sr-only">, <?= esc_html($event['caption']); ?></span>
+                </button>
+            <?php endforeach; ?>
 
             <?php foreach ($week['days'] as $index => $day) :
                 if (!$day['hidden']) {
                     continue;
-                } ?>
-                <button type="button" popovertarget="<?= esc_attr("{$uid}-d{$day['ymd']}"); ?>" class="own-agenda-cal__more" style="grid-column:<?= $index + 1; ?>;grid-row:<?= $lanes + 2; ?>">
+                }
+                $day_id = "{$uid}-d{$day['ymd']}";
+                ?>
+                <button type="button" popovertarget="<?= esc_attr($day_id); ?>" class="own-agenda-cal__more" style="grid-column:<?= $index + 1; ?>;grid-row:<?= $lanes + 2; ?>">
                     <?= esc_html(sprintf(
                         /* translators: %d: number of hidden moments */
                         __('+%d meer', 'own-framework'),
                         $day['hidden']
                     )); ?>
                 </button>
-                <div id="<?= esc_attr("{$uid}-d{$day['ymd']}"); ?>" popover class="own-agenda-cal-popover not-prose">
+                <div id="<?= esc_attr($day_id); ?>" popover class="own-agenda-cal-popover not-prose" role="dialog" aria-labelledby="<?= esc_attr($day_id); ?>-t">
                     <div class="own-agenda-cal-popover__head">
-                        <p class="own-agenda-cal-popover__title"><?= esc_html(ucfirst(wp_date('l j F', $day['date']->getTimestamp()))); ?></p>
-                        <button type="button" popovertarget="<?= esc_attr("{$uid}-d{$day['ymd']}"); ?>" popovertargetaction="hide" class="own-agenda-cal-popover__close">
-                            <span class="sr-only"><?php esc_html_e('Sluiten', 'own-framework'); ?></span>&times;
+                        <p id="<?= esc_attr($day_id); ?>-t" class="own-agenda-cal-popover__title"><?= esc_html(ucfirst(wp_date('l j F', $day['date']->getTimestamp()))); ?></p>
+                        <button type="button" popovertarget="<?= esc_attr($day_id); ?>" popovertargetaction="hide" class="own-agenda-cal-popover__close">
+                            <span class="sr-only"><?php esc_html_e('Sluiten', 'own-framework'); ?></span>
+                            <?= ownframework_get_icon('close', 'w-5 h-5'); ?>
                         </button>
                     </div>
                     <ul class="own-agenda-cal-popover__list">
                         <?php foreach ($day['events'] as $event) : ?>
                             <li>
-                                <?php if ($event['url'] !== '') : ?>
-                                    <a href="<?= esc_url($event['url']); ?>" class="own-agenda-cal-popover__item-title is-link"><?= esc_html($event['title']); ?></a>
-                                <?php else : ?>
-                                    <span class="own-agenda-cal-popover__item-title"><?= esc_html($event['title']); ?></span>
-                                <?php endif; ?>
-                                <span class="own-agenda-cal-popover__meta"><?= esc_html($meta_line($event)); ?></span>
+                                <button type="button" popovertarget="<?= esc_attr("{$uid}-e{$event['id']}"); ?>" class="own-agenda-cal-popover__entry" style="<?= esc_attr($color_style($event)); ?>">
+                                    <span class="own-agenda-cal-popover__entry-title"><?= esc_html($event['title']); ?></span>
+                                    <span class="own-agenda-cal-popover__entry-meta"><?= esc_html($meta_line($event)); ?></span>
+                                </button>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -166,24 +183,52 @@ $uid = wp_unique_id('own-agenda-cal-');
         </div>
     <?php endforeach; ?>
 
-    <?php foreach ($popover_events as $event) : ?>
-        <div id="<?= esc_attr("{$uid}-e{$event['id']}"); ?>" popover class="own-agenda-cal-popover not-prose">
+    <?php foreach ($popover_events as $event) :
+        $pop_id = "{$uid}-e{$event['id']}";
+        ?>
+        <div id="<?= esc_attr($pop_id); ?>" popover class="own-agenda-cal-popover not-prose" role="dialog" aria-labelledby="<?= esc_attr($pop_id); ?>-t" style="<?= esc_attr($color_style($event)); ?>">
             <div class="own-agenda-cal-popover__head">
-                <p class="own-agenda-cal-popover__title"><?= esc_html($event['title']); ?></p>
-                <button type="button" popovertarget="<?= esc_attr("{$uid}-e{$event['id']}"); ?>" popovertargetaction="hide" class="own-agenda-cal-popover__close">
-                    <span class="sr-only"><?php esc_html_e('Sluiten', 'own-framework'); ?></span>&times;
+                <span class="own-agenda-cal-popover__swatch" aria-hidden="true"></span>
+                <p id="<?= esc_attr($pop_id); ?>-t" class="own-agenda-cal-popover__title"><?= esc_html($event['title']); ?></p>
+                <button type="button" popovertarget="<?= esc_attr($pop_id); ?>" popovertargetaction="hide" class="own-agenda-cal-popover__close">
+                    <span class="sr-only"><?php esc_html_e('Sluiten', 'own-framework'); ?></span>
+                    <?= ownframework_get_icon('close', 'w-5 h-5'); ?>
                 </button>
             </div>
-            <p class="own-agenda-cal-popover__meta"><?= esc_html($event['caption']); ?></p>
-            <?php if ($event['terms']) : ?>
-                <div class="mt-3 flex flex-wrap gap-1.5">
-                    <?php foreach ($event['terms'] as $term) : ?>
-                        <span class="own-agenda-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"><?= esc_html($term); ?></span>
-                    <?php endforeach; ?>
+
+            <div class="own-agenda-cal-popover__row">
+                <?= ownframework_get_icon('clock', 'own-agenda-cal-popover__icon'); ?>
+                <div>
+                    <p class="own-agenda-cal-popover__strong"><?= esc_html($event['date_label']); ?></p>
+                    <p class="own-agenda-cal-popover__meta"><?= esc_html($event['time_label']); ?></p>
+                </div>
+            </div>
+
+            <?php if ($event['term_list']) : ?>
+                <div class="own-agenda-cal-popover__row">
+                    <?= ownframework_get_icon('tag', 'own-agenda-cal-popover__icon'); ?>
+                    <div class="flex flex-wrap gap-x-3 gap-y-1">
+                        <?php foreach ($event['term_list'] as $term) : ?>
+                            <span class="own-agenda-cal__legend-item" style="<?= esc_attr('--own-cal-ev:' . $term['color']); ?>"><?= esc_html($term['name']); ?></span>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
+
             <?php if ($event['excerpt'] !== '') : ?>
-                <p class="own-agenda-cal-popover__text"><?= esc_html($event['excerpt']); ?></p>
+                <div class="own-agenda-cal-popover__row">
+                    <?= ownframework_get_icon('text', 'own-agenda-cal-popover__icon'); ?>
+                    <p class="own-agenda-cal-popover__text"><?= esc_html($event['excerpt']); ?></p>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($event['url'] !== '') : ?>
+                <div class="own-agenda-cal-popover__actions">
+                    <a href="<?= esc_url($event['url']); ?>" class="wp-element-button wp-block-button__link own-agenda-cal-popover__button">
+                        <?php esc_html_e('Bekijk moment', 'own-framework'); ?>
+                        <?= ownframework_get_icon('arrow-right', 'w-4 h-4'); ?>
+                    </a>
+                </div>
             <?php endif; ?>
         </div>
     <?php endforeach; ?>
@@ -205,19 +250,20 @@ $uid = wp_unique_id('own-agenda-cal-');
                 <ul class="own-agenda-cal__list-items">
                     <?php foreach ($day['events'] as $event) :
                         $tag = $event['url'] !== '' ? 'a' : 'div';
+                        $style = $color_style($event);
                         ?>
                         <li>
-                            <<?= $tag; ?> class="own-agenda-cal__item own-agenda-surface<?= $tag === 'a' ? ' is-link' : ''; ?>"<?= $tag === 'a' ? ' href="' . esc_url($event['url']) . '"' : ''; ?>>
+                            <<?= $tag; ?> class="own-agenda-cal__item own-agenda-surface<?= $tag === 'a' ? ' is-link' : ''; ?>"<?= $tag === 'a' ? ' href="' . esc_url($event['url']) . '"' : ''; ?><?= $style !== '' ? ' style="' . esc_attr($style) . '"' : ''; ?>>
                                 <div class="min-w-0 flex-1">
                                     <p class="own-agenda-cal__item-title"><?= esc_html($event['title']); ?></p>
                                     <p class="own-agenda-cal__item-meta"><?= esc_html($meta_line($event)); ?></p>
                                     <?php if ($event['excerpt'] !== '') : ?>
                                         <p class="own-agenda-cal__item-text"><?= esc_html($event['excerpt']); ?></p>
                                     <?php endif; ?>
-                                    <?php if ($event['terms']) : ?>
-                                        <div class="mt-2 flex flex-wrap gap-1.5">
-                                            <?php foreach ($event['terms'] as $term) : ?>
-                                                <span class="own-agenda-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"><?= esc_html($term); ?></span>
+                                    <?php if ($event['term_list']) : ?>
+                                        <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                                            <?php foreach ($event['term_list'] as $term) : ?>
+                                                <span class="own-agenda-cal__legend-item" style="<?= esc_attr('--own-cal-ev:' . $term['color']); ?>"><?= esc_html($term['name']); ?></span>
                                             <?php endforeach; ?>
                                         </div>
                                     <?php endif; ?>
@@ -233,3 +279,11 @@ $uid = wp_unique_id('own-agenda-cal-');
         </li>
     <?php endforeach; ?>
 </ol>
+
+<?php if ($args['legend']) : ?>
+    <ul class="own-agenda-cal__legend" aria-label="<?php esc_attr_e('Kleuren per categorie', 'own-framework'); ?>">
+        <?php foreach ($args['legend'] as $name => $color) : ?>
+            <li class="own-agenda-cal__legend-item" style="<?= esc_attr('--own-cal-ev:' . $color); ?>"><?= esc_html($name); ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php endif; ?>

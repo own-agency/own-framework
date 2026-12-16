@@ -945,11 +945,18 @@ in `blocks/agenda/hooks/calendar.php`, markup in `parts/calendar.php`
 (`nav` and `body`, replaced separately by the store). The grid is weeks of
 a 7-column CSS grid: each moment is cut into one segment per week and
 gets a lane (`OWNFRAMEWORK_AGENDA_CALENDAR_LANES` = 3, then "+n meer"); only
-a span of days is a bar, single days stay a dot so periods stand out. No
-Alpine inside that HTML (it arrives via innerHTML): moments without a page
-use the native `popover` attribute, which needs explicit centring because
-Tailwind's preflight zeroes its `margin: auto`. Below md the list always
-shows. `$store.agendaFilters` switches to `applyCalendar()` when
+a span of days is a solid bar, a single day is a tinted block with a stripe,
+so periods stand out. Colour = the moment's first category:
+`ownframework_agenda_term_color()` reads the term field
+`agenda_categorie_kleur` (`acf-json/group_own_agenda_categorie_kleur.json`),
+else `OWNFRAMEWORK_AGENDA_CALENDAR_PALETTE` by creation order; passed inline
+as `--own-cal-ev`/`--own-cal-ev-text`, no category = slate (not the accent,
+which may be too light for white text). No Alpine inside that HTML (it
+arrives via innerHTML): every moment opens a native `popover`, which
+`src/js/scripts/agenda-calendar.js` places beside the clicked item with a
+caret (`.is-anchored`, `data-side`); without that script it falls back to
+centred, which needs explicit `margin: auto` because Tailwind's preflight
+zeroes it. Below md the list always shows. `$store.agendaFilters` switches to `applyCalendar()` when
 `[data-own-agenda-calendar]` exists, and writes `maand` instead of
 periode/month/paged to the URL. acf/agenda-hero reads the style with
 `ownframework_agenda_get_configured_display_style()` (same template parse
