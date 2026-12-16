@@ -936,6 +936,39 @@ vacatures-uitgelicht` (the vacancy card has no date badge to colour) — same
       **`sliderBleed`** (default true = old behaviour) toggles the swiper's
       `overflow-visible!`; off keeps the slider inside its column.
 
+### Moments without a page, import and sync
+
+All opt-in; a site that never touches them renders exactly as before.
+
+- **"Eigen pagina"** (`agenda_has_page`, `acf-json/group_own_agenda_weergave.
+  json`, default on). Off = static card (`.own-agenda-card--static`, no link,
+  no "Moment bekijken"), the single redirects 302 to the archive, noindex,
+  out of search and sitemap (`inc/functions/agenda-moments-without-page.php`).
+  Signup always wins: `ownframework_agenda_has_page()` is true whenever
+  `signup_enabled` is on. Absent meta = has a page, so never default this to
+  off.
+- **`agenda-sync/`** — import (Agenda → Importeren) and sync (a feed URL,
+  hourly WP-Cron `ownframework_agenda_sync`), per site in blog option
+  `ownframework_agenda_features` {import, sync}, both off, switched on the
+  developer page. Every hook checks the switch itself. Own small ICS parser
+  (`includes/parser.php`) instead of sabre/vobject, so no vendor class can
+  clash with a plugin. Origin is hidden meta (`_agenda_source` ics-import/
+  ics-feed, `_agenda_source_uid`, `_agenda_source_hash`,
+  `_agenda_source_seen`); a manual moment has none and is never touched.
+  The source owns title and dates, categories only while a moment has none;
+  content, image, signup and "Eigen pagina" are the editor's.
+  `agenda_sync_locked` (box "Agenda-koppeling", only on moments with a
+  source) stops all updates. Writes go through `update_field()` with field
+  KEYS, which doesn't fire `acf/save_post`, so the repository calls
+  `ownframework_agenda_write_sort_meta()` itself — anything else that writes
+  agenda dates outside the editor must do the same. ACF stores time_picker
+  values as `H:i:s`; write them that way or the hash and the editor disagree.
+  Sync only trashes `ics-feed` moments that are published, not locked,
+  without signup or reminder and not past; it stops on a fetch error, a
+  non-calendar answer, an empty calendar or under half the last count. The
+  feed URL is a secret (option `ownframework_agenda_sync_settings`,
+  autoload off): never put it in code or git.
+
 ## Verhalen (the `verhaal` CPT: taxonomy, quote field, templates, five blocks)
 
 `verhaal` ("Verhalen"/"Verhaal") is for storytelling content — one

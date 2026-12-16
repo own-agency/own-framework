@@ -121,6 +121,10 @@ registers its own REST route and JS store independently of
 (Netwerkbeheer → Ontwikkelaar) plus per-site switching off of CPTs. See
 `CLAUDE.md`'s "Developer settings" section.
 
+`agenda-sync/` is one too: importing a school calendar (.ics) into the
+`agenda` CPT, by upload or from a calendar link every hour. Off per site
+until switched on on the developer page. See `CLAUDE.md`'s "Agenda" section.
+
 ---
 
 ## Block folder: four slots, four meanings
@@ -166,6 +170,7 @@ $ownframework_autoload = [
     "/live-search/load.php",
     "/notifications/load.php",
     "/developer/load.php",
+    "/agenda-sync/load.php",
 ];
 ```
 

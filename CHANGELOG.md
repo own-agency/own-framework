@@ -10,6 +10,32 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- **Agenda: moments without their own page.** New switch "Eigen pagina" on an
+  agenda moment (on by default, so nothing changes for existing moments).
+  Off: the card in the agenda is not clickable, the moment's own URL
+  redirects to the agenda, and it stays out of search and the sitemap. Meant
+  for short items like a day off. A moment with signup always keeps its page.
+- **Agenda-import** (off by default, switch per site on the developer page).
+  Agenda → Importeren: upload an .ics export from Outlook or Google, see
+  every item first, tick what goes on the site. Importing the same calendar
+  again updates the moments instead of making duplicates, and an import never
+  deletes anything. Settings for keywords → category, words that start
+  unticked and times written in titles. New moments start without their own
+  page. Also `wp own-agenda import <file> [--dry-run]`.
+- **Agenda-koppeling** (off by default, switch per site). Set the school's
+  calendar link once and the agenda follows it every hour: new items appear,
+  changes come through, removed items go to the trash. Stops without changing
+  anything when the calendar can't be fetched, is empty or suddenly has less
+  than half its items. Never removes a moment that is locked, has signup or
+  a reminder, or is already in the past. Status and log on Agenda →
+  Koppeling, plus a Site Health check. Also `wp own-agenda sync`.
+- "Niet meer bijwerken vanuit de agenda" on an imported or linked moment:
+  the editor takes over title and date, and the moment stays when it leaves
+  the calendar. Content, image, signup and "Eigen pagina" are always the
+  editor's, also without this switch.
+
 ## [1.7.3] - 2026-12-10
 
 ### Fixed
