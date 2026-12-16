@@ -52,7 +52,10 @@ function ownframework_agenda_feature_enabled(string $feature): bool
 }
 
 /**
- * @return array{feed_url: string, title_times: bool, category_rules: string, skip_words: string}
+ * title_ranges is on unless switched off: absent means a site that never
+ * saved the setting.
+ *
+ * @return array{feed_url: string, title_times: bool, title_ranges: bool, category_rules: string, skip_words: string}
  */
 function ownframework_agenda_sync_settings(): array
 {
@@ -61,6 +64,7 @@ function ownframework_agenda_sync_settings(): array
     return [
         'feed_url' => (string) ($saved['feed_url'] ?? ''),
         'title_times' => !empty($saved['title_times']),
+        'title_ranges' => !array_key_exists('title_ranges', $saved) || !empty($saved['title_ranges']),
         'category_rules' => (string) ($saved['category_rules'] ?? ''),
         'skip_words' => (string) ($saved['skip_words'] ?? ''),
     ];
@@ -74,6 +78,7 @@ function ownframework_agenda_save_sync_settings(array $settings): void
     update_option('ownframework_agenda_sync_settings', [
         'feed_url' => esc_url_raw(trim((string) $merged['feed_url']), ['https', 'http', 'webcal']),
         'title_times' => (bool) $merged['title_times'],
+        'title_ranges' => (bool) $merged['title_ranges'],
         'category_rules' => sanitize_textarea_field((string) $merged['category_rules']),
         'skip_words' => sanitize_textarea_field((string) $merged['skip_words']),
     ], false);

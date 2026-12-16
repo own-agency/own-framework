@@ -1005,6 +1005,10 @@ All opt-in; a site that never touches them renders exactly as before.
   `ownframework_agenda_write_sort_meta()` itself — anything else that writes
   agenda dates outside the editor must do the same. ACF stores time_picker
   values as `H:i:s`; write them that way or the hash and the editor disagree.
+  Titles: `ownframework_agenda_split_title_range()` (mapper.php) turns a
+  one-day all-day item with "t/m <datum>" into a period (setting
+  `title_ranges`, on when absent); `title_times` (off) reads a leading time.
+  Both change the hash, so the next import/sync updates existing moments.
   Category rules only use existing categories (a typo must not create
   one); the settings list the missing ones with an opt-in to create them,
   and saving runs `ownframework_agenda_apply_rules_to_existing()` for

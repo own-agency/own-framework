@@ -124,6 +124,7 @@ add_action('admin_post_own_agenda_settings', function (): void {
 
     $settings = [
         'title_times' => !empty($_POST['title_times']),
+        'title_ranges' => !empty($_POST['title_ranges']),
         'category_rules' => wp_unslash((string) ($_POST['category_rules'] ?? '')),
         'skip_words' => wp_unslash((string) ($_POST['skip_words'] ?? '')),
     ];
@@ -424,11 +425,19 @@ function ownframework_agenda_render_settings(): void
             <p class="own-agenda-import__muted"><?php esc_html_e('Woorden, gescheiden door komma\'s, voor interne afspraken. Bij importeren staat een moment met zo\'n woord in de titel standaard uit. De automatische koppeling neemt het helemaal niet over en haalt het weg als het al op de site stond (behalve vergrendelde momenten of momenten met aanmelding).', 'own-framework'); ?></p>
             <textarea name="skip_words" rows="2" placeholder="vergadering, MR, RvT"><?= esc_textarea($settings['skip_words']); ?></textarea>
 
-            <h3><?php esc_html_e('Tijden in titels', 'own-framework'); ?></h3>
-            <label>
-                <input type="checkbox" name="title_times" value="1" <?php checked($settings['title_times']); ?> />
-                <?php esc_html_e('Een tijd vooraan in de titel ("13.00-15.30u. Toetsinzage") als tijd overnemen en uit de titel halen', 'own-framework'); ?>
-            </label>
+            <h3><?php esc_html_e('Tijden en datums in titels', 'own-framework'); ?></h3>
+            <p>
+                <label>
+                    <input type="checkbox" name="title_ranges" value="1" <?php checked($settings['title_ranges']); ?> />
+                    <?php esc_html_e('Een einddatum in de titel ("Kerstvakantie t/m 3 januari", "t/m 28-2") van een eendaags moment omzetten naar een periode', 'own-framework'); ?>
+                </label>
+            </p>
+            <p>
+                <label>
+                    <input type="checkbox" name="title_times" value="1" <?php checked($settings['title_times']); ?> />
+                    <?php esc_html_e('Een tijd vooraan in de titel ("13.00-15.30u. Toetsinzage") als tijd overnemen en uit de titel halen', 'own-framework'); ?>
+                </label>
+            </p>
             <?php submit_button(__('Instellingen opslaan', 'own-framework')); ?>
         </form>
     </div>

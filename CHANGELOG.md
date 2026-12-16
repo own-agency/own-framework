@@ -54,6 +54,12 @@ release workflow uses that section as the release notes.
 
 ### Changed
 
+- Agenda-import and -koppeling: a one-day item with its end date in the
+  title ("Kerstvakantie t/m 3 januari 2027", "Meivakantie t/m 9-5") becomes
+  a period up to that date, with the "t/m …" taken out of the title. Many
+  school calendars enter vacations this way. On by default, can be switched
+  off under "Tijden en datums in titels"; a date before the item, more than
+  120 days on, or text that isn't a date ("Groep 7 t/m 8") is left alone.
 - Agenda-koppeling: words under "Niet overnemen" (internal appointments such
   as meetings) now also apply to the link. Those items no longer come in,
   and ones already on the site go to the trash — except locked moments and
