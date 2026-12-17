@@ -10,6 +10,8 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-17
+
 ### Added
 
 - **Agenda: moments without their own page.** New switch "Eigen pagina" on an
@@ -108,26 +110,44 @@ release workflow uses that section as the release notes.
   current month too.
 - Agenda: a multi-day moment with an end date before its start date now ends
   on its start date instead of disappearing from every list.
-- **Archives no longer crash on a tampered URL.** `?orderby[]=…`, `?order[]=…` or `?periode[]=…` on the agenda, news, vacatures or verhalen archive gave a fatal error; now the default sort is used.
-- **Agenda-sync: one sync at a time, really.** The lock could let two runs in when they started at the same moment, creating duplicate moments.
-- **Agenda-sync: a UID twice in one calendar** is imported once; the copy is listed as skipped ("dubbel in de agenda").
-- **Agenda-sync: an evening past midnight** (20:00–01:00) stays one moment with times instead of becoming a two-day period.
-- **Calendar-style agenda archive** no longer runs the card list's query it doesn't use.
+- Archives: `?orderby[]=…`, `?order[]=…` or `?periode[]=…` in the address of
+  the agenda, news, vacatures or verhalen archive gave a fatal error; the
+  default sort is used instead.
+- Agenda-koppeling: two syncs that started at the same moment could both
+  run and create duplicate moments. Now only one gets through.
+- Agenda-import and -koppeling: an item that appears twice in one calendar
+  (same UID) comes in once; the copy is listed as skipped ("dubbel in de
+  agenda").
+- Agenda-import and -koppeling: an evening that runs past midnight (20:00 to
+  01:00) stays one moment with times instead of becoming a two-day period.
+- Agenda archive in calendar style no longer runs the card list's query it
+  doesn't show.
 
 ### Security
 
-- **Agenda-sync stores titles as plain text**, so markup in an external calendar can't reach the site, also when a super admin runs the import.
-- **Agenda upload needs the import feature**; with only the feed sync on, the upload endpoints refuse.
-- **Live search leaves password-protected pages out** for everyone; logged-in users could see their text, and the shared cache passed it to visitors.
-- **Filter endpoints cap `per_page`** at 100 (or the archive's own "Aantal" if higher), so one request can't render every post.
-- **SVG uploads are always sanitized**, whatever type the browser sends; `.svgz` is no longer allowed and SMIL/obfuscated `javascript:` links are stripped.
-- **Build uses pnpm 11.11+**, which fixes three high advisories in pnpm itself.
+- Agenda-import and -koppeling store titles as plain text, so markup in an
+  external calendar can't reach the site, also when a super admin imports.
+- The agenda upload only works when the import is switched on; with only the
+  koppeling on, the upload endpoints refuse.
+- Live search leaves password-protected pages out for everyone. Logged-in
+  users could see their text, and the shared cache passed it on to visitors.
+- The filter endpoints of the archives return at most 100 items per request
+  (or the archive's own "Aantal" if that is higher).
+- SVG uploads are always cleaned, whatever file type the browser reports.
+  `.svgz` can no longer be uploaded, and animation tricks and disguised
+  `javascript:` links are stripped.
+- The build uses pnpm 11.11, which fixes three high advisories in pnpm
+  itself.
 
 ### Notes for the release
 
 - Editors see two new fields: "Eigen pagina" on every agenda moment (on by
   default) and "Kleur in de kalender" on agenda categories. Neither changes
   anything until used.
+- Agenda-import and -koppeling are off on every site until switched on per
+  site on the developer page. Sites that don't use them see no change.
+- `.svgz` files can no longer be uploaded (existing ones in the media
+  library stay).
 
 ## [1.7.3] - 2026-12-10
 
@@ -316,7 +336,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.7.3...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/own-agency/own-framework/compare/v1.7.3...v1.8.0
 [1.7.3]: https://github.com/own-agency/own-framework/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/own-agency/own-framework/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/own-agency/own-framework/compare/v1.7.0...v1.7.1
