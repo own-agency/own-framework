@@ -10,6 +10,21 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-17
+
+### Fixed
+
+- Live search returned no results (an error 403) on sites behind a page
+  cache such as Cloudflare once the cached page was older than about a day.
+  The search sent a security code (nonce) that expires, and WordPress
+  refused the expired one. The search no longer sends it; the search
+  endpoint is public and gives every visitor the same results.
+
+### Notes for the release
+
+- Purge the page cache (Cloudflare, WP Rocket) after updating: pages cached
+  before the update still load the old search script.
+
 ## [1.8.1] - 2026-12-17
 
 ### Changed
@@ -345,7 +360,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/own-agency/own-framework/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/own-agency/own-framework/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/own-agency/own-framework/compare/v1.7.3...v1.8.0
 [1.7.3]: https://github.com/own-agency/own-framework/compare/v1.7.2...v1.7.3
