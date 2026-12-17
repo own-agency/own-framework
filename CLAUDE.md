@@ -12,7 +12,7 @@ Custom blocks (`blocks/hero`, `blocks/cta`, `blocks/content-blok`,
 `blocks/vacatures`, `blocks/vacature-single-hero`, `blocks/vacature-apply`,
 `blocks/vacatures-uitgelicht`, `blocks/faqs`, `blocks/zijbalk-navigatie`,
 `blocks/header*`, `blocks/footer*`, `blocks/agenda-hero`, `blocks/agenda`,
-`blocks/agenda-single-hero`, `blocks/agenda-aanmelden`,
+`blocks/agenda-single-hero`, `blocks/agenda-share`,
 `blocks/agenda-uitgelicht`, `blocks/verhaal-hero`, `blocks/verhalen`,
 `blocks/verhaal-single-hero`, `blocks/verhaal-share`,
 `blocks/verhalen-uitgelicht`) already exist and are the reference
@@ -437,10 +437,11 @@ property Gutenberg already emits for a palette entry
 stays dynamic per site. Save Tailwind utilities for structural/neutral
 styling that doesn't need to vary by brand.
 
-The custom `theme_color_selector` ACF field type
-(`inc/scf/color-selector.php`) — for a _block's own_ colour field, e.g. "Achtergrondkleur" —
+The custom `own_color_palette` ACF field type
+(`inc/scf/color-palette.php`) — for a _block's own_ colour field, e.g. "Achtergrondkleur" —
 and the TinyMCE colour sync (`inc/scf/custom-color-palette.php`) both read the
-palette via `wp_get_global_settings(['color', 'palette'])`, the same resolved
+palette via `ownframework_get_theme_json_colors()` (that same file), which
+resolves it with `wp_get_global_settings(['color', 'palette'])`, the same
 source Gutenberg's own pickers use. A colour a client adds via Ontwerp shows
 up in both automatically.
 
@@ -644,7 +645,7 @@ taxonomies.json`, menu slug `vacature-taxonomieen` — merged from two
   settings" to an editor) holds one "group" field per taxonomy
   (`acf-json/group_own_vacature_taxonomies.json`, an `enabled` toggle + a
   raw-SVG `icon` textarea) plus the site's application settings
-  (`acf-json/group_own_vacature_application.json`): "Sollicitatiemethode"
+  (in `acf-json/group_own_vacature_taxonomies.json`): "Sollicitatiemethode"
   (`form`/`url`) and a Forminator form ID — one site-wide choice, not
   per-vacancy. A per-post `application_url` override still exists for the
   `url` method, read explicitly by `blocks/vacature-apply/render.php`.
@@ -768,7 +769,7 @@ rather than the generic `own-framework` one:
   `initOnAppearance()`, dual-enqueued (`main.js` + `editor-scripts.js`) same
   as every other Swiper block (Traps #8).
 
-## Agenda (the `agenda` CPT: taxonomy, sort meta, templates, three blocks)
+## Agenda (the `agenda` CPT: taxonomy, sort meta, templates, five blocks)
 
 `agenda` is for one-off/recurring school moments — an "eendaags" moment
 (`event_date`, optionally with `start_time`/`end_time` unless "all*day") or a
@@ -807,9 +808,9 @@ same as vacancy's own pair:
   settings (height, content alignment, breadcrumbs, background/text colour)
   and independent placement, without either block's own concerns leaking into
   the other's attributes.
-- `templates/single-agenda.html` — `acf/agenda-single-hero`, then the same
-  66.66%/33.33% `core/columns` split as `single-vacancy.html`, content left,
-  `acf/agenda-aanmelden` right.
+- `templates/single-agenda.html` — `acf/agenda-single-hero`, then
+  `core/post-content`, then `acf/agenda-share` (signup and share bar in one
+  card under the content).
 
 **Five blocks**, all under their own `own-framework-agenda` block category:
 
@@ -887,16 +888,10 @@ agenda-filter.js`'s own default `sortBy` reflect that. A "meerdaags" moment
   `dateBadgeColor` attribute too, same relationship to `badgeAccentColor`
   (the category badges' colour) as `acf/agenda`'s own `dateBadgeColor` has to
   `accentColor` — a separate, optional override rather than a forced split.
-- **`acf/agenda-aanmelden`** — the signup CTA card, mirrors `acf/
-vacature-apply`'s InnerBlocks-intro-plus-data-driven-button shape (external
-  link vs. a Forminator-modal button, same `shortcode_exists('forminator_
-form')` guard), but renders NOTHING at all when `signup_enabled` is off for
-  that moment (`return;` before any markup) — deliberately, since not every
-  moment needs signup, unlike vacancy's apply flow which is always on. This
-  also means the block appears empty while editing `templates/
-single-agenda.html` itself in the Site Editor (no real moment as context to
-  read `signup_enabled` from) — expected, not a bug; preview against an
-  actual agenda post with signup enabled to see it render.
+- **`acf/agenda-share`** — one card under the content holding the "Aanmelden
+  mogelijk" part (only when signup is on for the moment, via
+  `ownframework_agenda_get_signup()`) and the share row (plain share-intent
+  links plus "Link kopiëren"), same card recipe as `acf/news-share`.
 - **`acf/agenda-uitgelicht`** — a structural 1:1 port of `acf/
 vacatures-uitgelicht` (same InnerBlocks intro, grid/slider "Weergave" toggle,
   prev/next nav + optional pagination dots next to the intro, editor-vs-
@@ -935,6 +930,100 @@ vacatures-uitgelicht` (the vacancy card has no date badge to colour) — same
       the same 576/896px) so it degrades inside a narrow column.
       **`sliderBleed`** (default true = old behaviour) toggles the swiper's
       `overflow-visible!`; off keeps the slider inside its column.
+
+### Calendar style
+
+`acf/agenda`'s `displayStyle` attribute: `"cards"` (default, everything
+above) or `"calendar"`. render.php branches early and returns, so the cards
+output is untouched. Data and REST (`own-agenda/v1/calendar?maand=YYYY-MM`)
+in `blocks/agenda/hooks/calendar.php`, markup in `parts/calendar.php`
+(`nav` and `body`, replaced separately by the store). The grid is weeks of
+a 7-column CSS grid: each moment is cut into one segment per week and
+gets a lane (`OWNFRAMEWORK_AGENDA_CALENDAR_LANES` = 3, then "+n meer"); only
+a span of days is a solid bar, a single day is a tinted block with a stripe,
+so periods stand out. Colour = the moment's first category:
+`ownframework_agenda_term_color()` reads the term field
+`agenda_categorie_kleur` (`acf-json/group_own_agenda_categorie_kleur.json`,
+an `own_color_palette` field: a theme colour slug, resolved to its current
+hex so the text colour on top can be computed; white/transparent = none),
+else `OWNFRAMEWORK_AGENDA_CALENDAR_PALETTE` by creation order; passed inline
+as `--own-cal-ev`/`--own-cal-ev-text`, no category = slate (not the accent,
+which may be too light for white text). No Alpine inside that HTML (it
+arrives via innerHTML): every moment opens a native `popover`, which
+`src/js/scripts/agenda-calendar.js` places beside the clicked item with a
+caret (`.is-anchored`, `data-side`); without that script it falls back to
+centred, which needs explicit `margin: auto` because Tailwind's preflight
+zeroes it. Below md the list always shows. In the list, moments that began
+before the month go under "Loopt nog" (`ongoing`), not on the 1st; under the
+list a prev/next month nav (same `data-own-agenda-month` links); "Vandaag"
+(`data-own-agenda-today-link`) scrolls to `[data-own-agenda-today]`, the first
+list day from today on, only while the list is visible. `$store.agendaFilters` switches to `applyCalendar()` when
+`[data-own-agenda-calendar]` exists, and writes `maand` instead of
+periode/month/paged to the URL (plus `search`); a newer month request
+aborts the one in flight. **One agenda block per archive template**: the
+store and the calendar script look for the first `[data-own-agenda-calendar]`
+on the page. The popover content sits in `.own-agenda-cal-popover__inner`
+(scrolls), because the popover itself must stay `overflow: visible` for the
+caret. Corners: `--own-cal-radius` (moments, both shapes) /
+`-row` / `-box` on `.own-agenda--calendar`, all from the `--radius-*` scale;
+the category stripe is a `background-image` layer, never a `border-left`
+(a border bends along a rounded corner). Both REST routes 404 when the agenda is disabled
+(`ownframework_agenda_rest_available()`); a password-protected moment never
+sends its excerpt. acf/agenda-hero reads the style with
+`ownframework_agenda_get_configured_display_style()` (same template parse
+as Traps #29) and drops its Periode and Maand dropdowns.
+
+### Moments without a page, import and sync
+
+All opt-in; a site that never touches them renders exactly as before.
+
+- **"Eigen pagina"** (`agenda_has_page`, `acf-json/group_own_agenda_weergave.
+  json`, default on). Off = static card (`.own-agenda-card--static`, no link,
+  no "Moment bekijken"), the single redirects 302 to the archive, noindex,
+  out of search and sitemap (`inc/functions/agenda-moments-without-page.php`).
+  Signup always wins: `ownframework_agenda_has_page()` is true whenever
+  `signup_enabled` is on. Absent meta = has a page, so never default this to
+  off.
+- **`agenda-sync/`** — import (Agenda → Importeren) and sync (a feed URL,
+  hourly WP-Cron `ownframework_agenda_sync`), per site in blog option
+  `ownframework_agenda_features` {import, sync}, both off, switched on the
+  developer page. Every hook checks the switch itself. Own small ICS parser
+  (`includes/parser.php`) instead of sabre/vobject, so no vendor class can
+  clash with a plugin. Origin is hidden meta (`_agenda_source` ics-import/
+  ics-feed, `_agenda_source_uid`, `_agenda_source_hash`,
+  `_agenda_source_seen`); a manual moment has none and is never touched.
+  The source owns title and dates, categories only while a moment has none;
+  content, image, signup and "Eigen pagina" are the editor's.
+  `agenda_sync_locked` (box "Agenda-koppeling", only on moments with a
+  source) stops all updates. Writes go through `update_field()` with field
+  KEYS, which doesn't fire `acf/save_post`, so the repository calls
+  `ownframework_agenda_write_sort_meta()` itself — anything else that writes
+  agenda dates outside the editor must do the same. ACF stores time_picker
+  values as `H:i:s`; write them that way or the hash and the editor disagree.
+  Titles: `ownframework_agenda_split_title_range()` (mapper.php) turns a
+  one-day all-day item with "t/m <datum>" into a period (setting
+  `title_ranges`, on when absent); `title_times` (off) reads a leading time.
+  Both change the hash, so the next import/sync updates existing moments.
+  Category rules only use existing categories (a typo must not create
+  one); the settings list the missing ones with an opt-in to create them,
+  and saving runs `ownframework_agenda_apply_rules_to_existing()` for
+  sourced, unlocked moments without a category.
+  Sync only trashes `ics-feed` moments that are published, not locked,
+  without signup or reminder, not enriched by an editor (`agenda_has_page`
+  '1' or own content) and not past; "niet overnemen" titles are left out of
+  the feed and trashed even when past, under the same protections. It stops
+  on a fetch error, a non-calendar answer, a cut-off or oversized body (no
+  trailing `END:VCALENDAR`), an empty calendar, more than
+  `OWNFRAMEWORK_AGENDA_MAX_EVENTS` events or under half the last count. The
+  lock is one raw `INSERT IGNORE` row in the options table (`add_option()`
+  is not atomic: it checks, then upserts), taken over after 30 minutes by a
+  conditional UPDATE. A UID that appears twice in one calendar is imported
+  once (the rest skipped as "dubbel"); titles are stored as plain text; a
+  timed event ending before 06:00 the next day stays one evening. An
+  upload only updates moments the user may `edit_post`; WP-CLI and the cron
+  are trusted. The feed URL is a secret (option
+  `ownframework_agenda_sync_settings`, autoload off): never put it in code
+  or git.
 
 ## Verhalen (the `verhaal` CPT: taxonomy, quote field, templates, five blocks)
 
@@ -987,7 +1076,7 @@ same as the other two CPTs' pairs:
   SAME 66.66%/33.33% `core/columns` split as `single-vacancy.html`/
   `single-agenda.html`: `core/post-content` in the 2/3 column, `acf/
 verhaal-share` in the sticky 1/3 column. This CPT has no per-post CTA block
-  equivalent to `acf/vacature-apply`/`acf/agenda-aanmelden` to put in that
+  equivalent to `acf/vacature-apply` to put in that
   sidebar slot, so the share bar fills it instead of sitting under the
   content the way `acf/news-share`/`acf/vacature-share`/`acf/agenda-share`
   each do in their own templates — see that block's own docblock.

@@ -9,7 +9,6 @@ function ownframework_allow_svg_upload($mimes)
 {
     if (current_user_can("manage_options")) {
         $mimes["svg"] = "image/svg+xml";
-        $mimes["svgz"] = "image/svg+xml";
     }
     return $mimes;
 }
@@ -17,19 +16,21 @@ add_filter("upload_mimes", "ownframework_allow_svg_upload");
 
 function ownframework_sanitize_svg($file)
 {
-    if ($file["type"] === "image/svg+xml") {
+    $is_svg = strtolower(pathinfo((string) ($file["name"] ?? ""), PATHINFO_EXTENSION)) === "svg"
+        || ($file["type"] ?? "") === "image/svg+xml";
+    if ($is_svg) {
         if (!current_user_can("manage_options")) {
             $file["error"] =
                 "Sorry, SVG upload is restricted to administrators only.";
             return $file;
         }
 
-        // Check the real MIME type, not the browser-supplied one.
+        // Sniff the content; the browser-supplied type can't be trusted. The XML parse below enforces the <svg> root.
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime_type = finfo_file($finfo, $file["tmp_name"]);
         finfo_close($finfo);
 
-        if ($mime_type !== "image/svg+xml") {
+        if (!in_array($mime_type, ["image/svg+xml", "text/xml", "application/xml", "text/plain"], true)) {
             $file["error"] = "File is not a valid SVG.";
             return $file;
         }
@@ -68,7 +69,7 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
 
     // "use" stays: it's how internal icon-sprite references (href="#id") work.
     // The attribute pass below strips any external/javascript: href it carries.
-    $dangerous_tags = ["script", "foreignobject", "iframe", "embed", "object"];
+    $dangerous_tags = ["script", "foreignobject", "iframe", "embed", "object", "set"];
     $url_attributes = ["href", "xlink:href", "src"];
 
     libxml_use_internal_errors(true);
@@ -88,6 +89,14 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
         }
     }
 
+    // <animate attributeName="href" to="javascript:…"> rewrites a link at
+    // runtime, after the attribute pass below has looked at it.
+    foreach (iterator_to_array($xpath->query("//*[translate(local-name(), 'ANIMTE', 'animte')='animate']")) as $node) {
+        if ($node instanceof DOMElement && in_array(strtolower($node->getAttribute("attributeName")), ["href", "xlink:href"], true)) {
+            $node->parentNode->removeChild($node);
+        }
+    }
+
     foreach (iterator_to_array($xpath->query("//*")) as $element) {
         if (!$element instanceof DOMElement) {
             continue;
@@ -100,8 +109,9 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
             $value = trim($attr->nodeValue);
 
             $is_event_handler = str_starts_with($name, "on");
+            $compact           = preg_replace('/[\x00-\x20]+/', "", $value);
             $is_unsafe_url     = in_array($name, $url_attributes, true)
-                && preg_match('/^\s*(javascript|data|vbscript):/i', $value);
+                && preg_match('/^(javascript|data|vbscript):/i', $compact);
             $is_unsafe_style   = $name === "style"
                 && preg_match('/javascript:|expression\s*\(/i', $value);
 

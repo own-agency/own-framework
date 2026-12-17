@@ -11,3 +11,7 @@
 
 /node_modules/
 .DS_Store
+
+# Calendar exports (.ics) used for testing the agenda import hold a client's
+# planning: never commit them.
+/*.ics

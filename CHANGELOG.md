@@ -10,6 +10,145 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-17
+
+### Added
+
+- **Agenda: moments without their own page.** New switch "Eigen pagina" on an
+  agenda moment (on by default, so nothing changes for existing moments).
+  Off: the card in the agenda is not clickable, the moment's own URL
+  redirects to the agenda, and it stays out of search and the sitemap. Meant
+  for short items like a day off. A moment with signup always keeps its page.
+- **Agenda-import** (off by default, switch per site on the developer page).
+  Agenda → Importeren: upload an .ics export from Outlook or Google, see
+  every item first, tick what goes on the site. Importing the same calendar
+  again updates the moments instead of making duplicates, and an import never
+  deletes anything. Settings for keywords → category, words that start
+  unticked and times written in titles. New moments start without their own
+  page. Also `wp own-agenda import <file> [--dry-run]`.
+- **Agenda-koppeling** (off by default, switch per site). Set the school's
+  calendar link once and the agenda follows it every hour: new items appear,
+  changes come through, removed items go to the trash. Stops without changing
+  anything when the calendar can't be fetched, is empty or suddenly has less
+  than half its items. Never removes a moment that is locked, has signup or
+  a reminder, or is already in the past. Status and log on Agenda →
+  Koppeling, plus a Site Health check. Also `wp own-agenda sync`.
+- **Agenda: calendar style.** "Agenda resultaten" gets a Weergave setting:
+  Kaarten (as before, the default) or Kalender. Kalender shows one month at
+  a time — a month grid where test weeks and vacations run on as bars, or a
+  list per day — with previous/next month navigation and the category
+  filters. Phones always get the list. A moment without its own page opens a
+  small popup with its date and text; one with a page links to it. Periode
+  and Maand leave the filter bar in this style, since you navigate by month.
+  Works best for a full year planning, like an imported school calendar.
+- **Agenda calendar: colours per category.** Every moment takes the colour
+  of its category: test weeks and vacations as solid bars, single days as a
+  tinted block with a coloured stripe, with a legend under the month. Each
+  category gets a distinct colour automatically (all readable with white
+  text); "Kleur in de kalender" on a category picks one of the theme colours
+  instead. Clicking a moment opens a window next to it, like Outlook: date
+  and time, categories, text and — for a moment with its own page — the
+  same "Moment bekijken" link as on the cards.
+- "Niet meer bijwerken vanuit de agenda" on an imported or linked moment:
+  the editor takes over title and date, and the moment stays when it leaves
+  the calendar. Content, image, signup and "Eigen pagina" are always the
+  editor's, also without this switch.
+
+### Changed
+
+- Agenda-import and -koppeling: a one-day item with its end date in the
+  title ("Kerstvakantie t/m 3 januari 2027", "Meivakantie t/m 9-5") becomes
+  a period up to that date, with the "t/m …" taken out of the title. Many
+  school calendars enter vacations this way. On by default, can be switched
+  off under "Tijden en datums in titels"; a date before the item, more than
+  120 days on, or text that isn't a date ("Groep 7 t/m 8") is left alone.
+- Agenda-koppeling: words under "Niet overnemen" (internal appointments such
+  as meetings) now also apply to the link. Those items no longer come in,
+  and ones already on the site go to the trash — except locked moments and
+  moments with signup.
+- Agenda-koppeling: a moment from the calendar that an editor added to (own
+  text, or "Eigen pagina" switched on) is kept when it leaves the calendar,
+  instead of going to the trash.
+
+### Fixed
+
+- Agenda-koppeling: category rules that point at a category that doesn't
+  exist no longer fail silently. The settings show which categories are
+  missing and can create them on save (after checking for typos), and saving
+  applies the rules straight away to moments from the calendar that still
+  have no category — before, imported moments never got one afterwards.
+- Agenda-koppeling: a calendar that comes in cut off (a broken connection,
+  or a file over 5 MB) is refused instead of read: before, every item after
+  the cut would have gone to the trash. A calendar with more than 3000 items
+  is refused by the link and the import alike. Two syncs can no longer run
+  at the same time.
+- Agenda-import only updates moments the person importing may edit.
+- Agenda calendar: the window of a password-protected moment no longer shows
+  its text. A moment without its own page can no longer be opened by adding
+  `?preview=true` to its address (only by someone who may edit it).
+- The calendar and filter data of the agenda answer 404 once the agenda is
+  switched off for a site on the developer page.
+- Single site: the developer settings (content types, agenda features, Maps
+  key) can no longer be changed through `wp-admin/options.php` by an admin
+  who isn't a developer.
+- Agenda calendar: a test week or vacation that starts on a busy day stays
+  visible as a bar; only the days without room count towards "+n meer"
+  (before, the whole bar disappeared). Long windows scroll instead of running
+  off the screen, today is marked in the list view, quick month clicks can't
+  show the wrong month, Cmd/Ctrl-click on a month opens a new tab, and the
+  search term stays in the address. Browsers without popover support (Safari
+  older than 17) no longer show every window open on the page.
+- Agenda calendar: single days and multi-day bars have the same rounded
+  corners, and those corners, the windows and the list rows follow Thema
+  opties → Stijlen → Radius (square on "Geen"). The category stripe is cut
+  off cleanly by the corner instead of bending along it.
+- Agenda calendar, list view (always on phones): a period that began in an
+  earlier month (a vacation from December, seen in January) sits under
+  "Loopt nog" at the top instead of looking as if it starts on the 1st. The
+  previous and next month are also linked under the list, so a long month
+  doesn't need scrolling back up, and "Vandaag" scrolls to today — in the
+  current month too.
+- Agenda: a multi-day moment with an end date before its start date now ends
+  on its start date instead of disappearing from every list.
+- Archives: `?orderby[]=…`, `?order[]=…` or `?periode[]=…` in the address of
+  the agenda, news, vacatures or verhalen archive gave a fatal error; the
+  default sort is used instead.
+- Agenda-koppeling: two syncs that started at the same moment could both
+  run and create duplicate moments. Now only one gets through.
+- Agenda-import and -koppeling: an item that appears twice in one calendar
+  (same UID) comes in once; the copy is listed as skipped ("dubbel in de
+  agenda").
+- Agenda-import and -koppeling: an evening that runs past midnight (20:00 to
+  01:00) stays one moment with times instead of becoming a two-day period.
+- Agenda archive in calendar style no longer runs the card list's query it
+  doesn't show.
+
+### Security
+
+- Agenda-import and -koppeling store titles as plain text, so markup in an
+  external calendar can't reach the site, also when a super admin imports.
+- The agenda upload only works when the import is switched on; with only the
+  koppeling on, the upload endpoints refuse.
+- Live search leaves password-protected pages out for everyone. Logged-in
+  users could see their text, and the shared cache passed it on to visitors.
+- The filter endpoints of the archives return at most 100 items per request
+  (or the archive's own "Aantal" if that is higher).
+- SVG uploads are always cleaned, whatever file type the browser reports.
+  `.svgz` can no longer be uploaded, and animation tricks and disguised
+  `javascript:` links are stripped.
+- The build uses pnpm 11.11, which fixes three high advisories in pnpm
+  itself.
+
+### Notes for the release
+
+- Editors see two new fields: "Eigen pagina" on every agenda moment (on by
+  default) and "Kleur in de kalender" on agenda categories. Neither changes
+  anything until used.
+- Agenda-import and -koppeling are off on every site until switched on per
+  site on the developer page. Sites that don't use them see no change.
+- `.svgz` files can no longer be uploaded (existing ones in the media
+  library stay).
+
 ## [1.7.3] - 2026-12-10
 
 ### Fixed
@@ -197,7 +336,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.7.3...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/own-agency/own-framework/compare/v1.7.3...v1.8.0
 [1.7.3]: https://github.com/own-agency/own-framework/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/own-agency/own-framework/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/own-agency/own-framework/compare/v1.7.0...v1.7.1

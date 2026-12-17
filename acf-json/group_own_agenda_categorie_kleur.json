@@ -1,0 +1,47 @@
+{
+    "key": "group_own_agenda_categorie_kleur",
+    "title": "Agenda-categorie: kleur",
+    "fields": [
+        {
+            "key": "field_own_agenda_categorie_kleur",
+            "label": "Kleur in de kalender",
+            "name": "agenda_categorie_kleur",
+            "aria-label": "",
+            "type": "own_color_palette",
+            "instructions": "Kies een van de themakleuren voor momenten in deze categorie. \"Geen kleur\" = er wordt automatisch een goed leesbare kleur gekozen. Wit en transparant tellen ook als automatisch, want die zijn op de kalender onzichtbaar.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "key",
+            "allowed_colors": "",
+            "allow_custom": 0,
+            "default_value": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "taxonomy",
+                "operator": "==",
+                "value": "agenda-categorie"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": "",
+    "modified": 1797422961
+}
