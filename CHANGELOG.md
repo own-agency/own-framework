@@ -10,6 +10,13 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Agenda calendar: the "Kleuren" panel of "Agenda resultaten" now names what
+  each colour does in the calendar (Accentkleur, Achtergrond, Koppen, Tekst,
+  Linkkleur) instead of "Agenda-kaart: …", and leaves out the date badge,
+  which the calendar doesn't have. Saved colours stay as they are.
+
 ## [1.8.0] - 2026-12-17
 
 ### Added
