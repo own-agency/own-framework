@@ -47,6 +47,28 @@
 			}
 
 			var attrs = props.attributes;
+			var isCalendar = attrs.displayStyle === 'calendar';
+
+			// The calendar reuses the card colour attributes for its own surfaces
+			// (agenda.css, "Kalender" style), so the same attributes get labels
+			// that say what they colour there. The date badge doesn't exist in
+			// the calendar; its saved value stays and returns with "Kaarten".
+			var colorFields = isCalendar
+				? [
+					['accentColor', 'Accentkleur (vandaag, knop Vandaag)'],
+					['cardBackgroundColor', 'Achtergrond (raster en lijst)'],
+					['cardTitleColor', 'Koppen (maand, dagnummers, titels)'],
+					['cardTextColor', 'Tekst (tijden, beschrijving, legenda)'],
+					['cardLinkColor', 'Linkkleur (Moment bekijken)'],
+				]
+				: [
+					['accentColor', 'Accentkleur (badges, filters, paginering)'],
+					['dateBadgeColor', 'Datumbadge (los van de accentkleur, leeg = zelfde kleur)'],
+					['cardTitleColor', 'Agenda-kaart: titelkleur'],
+					['cardTextColor', 'Agenda-kaart: tekstkleur'],
+					['cardBackgroundColor', 'Agenda-kaart: achtergrondkleur'],
+					['cardLinkColor', 'Agenda-kaart: linkkleur (los van de badges)'],
+				];
 
 			return el(Fragment, null,
 				el(BlockEdit, props),
@@ -61,7 +83,7 @@
 								{ label: 'Kaarten', value: 'cards' },
 								{ label: 'Kalender', value: 'calendar' },
 							],
-							help: attrs.displayStyle === 'calendar'
+							help: isCalendar
 								? 'Eén maand tegelijk, als maandoverzicht of lijst. Handig voor een jaarplanning met veel korte momenten. Periode en Maand verdwijnen uit de filterbalk.'
 								: 'Kaarten met paginering, met de filters Periode en Maand.',
 							onChange: function (value) {
@@ -70,7 +92,7 @@
 						})
 					)
 				),
-				attrs.displayStyle !== 'calendar' && el(InspectorControls, null,
+				!isCalendar && el(InspectorControls, null,
 					el(PanelBody, { title: 'Resultaten per pagina', initialOpen: true },
 						el(RangeControl, {
 							__next40pxDefaultSize: true,
@@ -89,50 +111,17 @@
 					el(PanelColorSettings, {
 						title: 'Kleuren',
 						initialOpen: false,
-						colorSettings: [
-							{
-								value: attrs.accentColor || '',
+						colorSettings: colorFields.map(function (field) {
+							return {
+								value: attrs[field[0]] || '',
 								onChange: function (value) {
-									props.setAttributes({ accentColor: resolveToPresetVar(value) });
+									var update = {};
+									update[field[0]] = resolveToPresetVar(value);
+									props.setAttributes(update);
 								},
-								label: 'Accentkleur (badges, filters, paginering)',
-							},
-							{
-								value: attrs.dateBadgeColor || '',
-								onChange: function (value) {
-									props.setAttributes({ dateBadgeColor: resolveToPresetVar(value) });
-								},
-								label: 'Datumbadge (los van de accentkleur, leeg = zelfde kleur)',
-							},
-							{
-								value: attrs.cardTitleColor || '',
-								onChange: function (value) {
-									props.setAttributes({ cardTitleColor: resolveToPresetVar(value) });
-								},
-								label: 'Agenda-kaart: titelkleur',
-							},
-							{
-								value: attrs.cardTextColor || '',
-								onChange: function (value) {
-									props.setAttributes({ cardTextColor: resolveToPresetVar(value) });
-								},
-								label: 'Agenda-kaart: tekstkleur',
-							},
-							{
-								value: attrs.cardBackgroundColor || '',
-								onChange: function (value) {
-									props.setAttributes({ cardBackgroundColor: resolveToPresetVar(value) });
-								},
-								label: 'Agenda-kaart: achtergrondkleur',
-							},
-							{
-								value: attrs.cardLinkColor || '',
-								onChange: function (value) {
-									props.setAttributes({ cardLinkColor: resolveToPresetVar(value) });
-								},
-								label: 'Agenda-kaart: linkkleur (los van de badges)',
-							},
-						],
+								label: field[1],
+							};
+						}),
 					})
 				)
 			);
