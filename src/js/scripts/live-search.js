@@ -50,9 +50,10 @@ Alpine.store("liveSearch", {
       this.error = null;
       try {
         const url = `${window.OwnLiveSearch.endpoint}?q=${encodeURIComponent(q)}`;
-        const res = await fetch(url, {
-          headers: { "X-WP-Nonce": window.OwnLiveSearch.nonce },
-        });
+        // No X-WP-Nonce: the endpoint is public, and a nonce baked into
+        // page-cached HTML (Cloudflare, WP Rocket) expires after 12-24h,
+        // after which WordPress rejects every request with a 403.
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         this.results = data.results ?? [];
