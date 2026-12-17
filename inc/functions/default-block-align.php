@@ -112,3 +112,27 @@ add_filter('register_block_type_args', function (array $args): array {
 
     return $args;
 });
+
+/**
+ * Een attribute-default geldt in Gutenberg ook bij het PARSEN van opgeslagen
+ * markup, niet alleen bij nieuwe blocks. default-block-align.js leidt "align"
+ * daarom af uit de opgeslagen HTML als het block-comment er geen heeft, zodat
+ * markup zonder "alignwide" (patterns, oudere content, imports) geldig blijft
+ * — zie dat bestand. In de header (niet in de footer): de filter moet staan
+ * vóórdat de editor de post-content parset.
+ */
+add_action('enqueue_block_editor_assets', function (): void {
+    $file = get_template_directory() . '/inc/functions/default-block-align.js';
+
+    if (!file_exists($file)) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'own-default-block-align',
+        get_template_directory_uri() . '/inc/functions/default-block-align.js',
+        ['wp-hooks', 'wp-blocks'],
+        filemtime($file),
+        false
+    );
+});
