@@ -41,6 +41,14 @@ release workflow uses that section as the release notes.
 - A PHP warning from the footer contact block on sites without social media
   links.
 
+### Security
+
+- SVG files that are added by sideload (REST raw or URL uploads, imports,
+  `wp media import`) are now cleaned like normal uploads.
+- The SVG cleaner is stricter about `DOCTYPE` declarations, script links and
+  processing instructions such as `xml-stylesheet`. Files already uploaded
+  are not changed.
+
 ### Changed
 
 - Inserted patterns are fully editable: WordPress' content-only mode for

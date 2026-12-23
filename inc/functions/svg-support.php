@@ -14,21 +14,40 @@ function ownframework_allow_svg_upload($mimes)
 }
 add_filter("upload_mimes", "ownframework_allow_svg_upload");
 
+function ownframework_is_svg_file($file): bool
+{
+    return strtolower(pathinfo((string) ($file["name"] ?? ""), PATHINFO_EXTENSION)) === "svg"
+        || ($file["type"] ?? "") === "image/svg+xml";
+}
+
+// Form uploads (media library, editor, REST multipart).
 function ownframework_sanitize_svg($file)
 {
-    $is_svg = strtolower(pathinfo((string) ($file["name"] ?? ""), PATHINFO_EXTENSION)) === "svg"
-        || ($file["type"] ?? "") === "image/svg+xml";
-    if ($is_svg) {
-        if (!current_user_can("manage_options")) {
-            $file["error"] =
-                "Sorry, SVG upload is restricted to administrators only.";
-            return $file;
+    if (ownframework_is_svg_file($file) && !current_user_can("manage_options")) {
+        $file["error"] =
+            "Sorry, SVG upload is restricted to administrators only.";
+        return $file;
+    }
+    return ownframework_sanitize_svg_file($file);
+}
+add_filter("wp_handle_upload_prefilter", "ownframework_sanitize_svg");
+
+/**
+ * Cleans the temp file of an SVG in place. Also used on its own for sideloads
+ * (REST raw-body and URL uploads, importers, WP-CLI, cron): there is not
+ * always a user there, and who may add an SVG is already decided by the
+ * upload_mimes filter above.
+ */
+function ownframework_sanitize_svg_file($file)
+{
+    if (ownframework_is_svg_file($file)) {
+        if (!is_readable((string) ($file["tmp_name"] ?? ""))) {
+            return $file; // Core rejects a file it cannot read.
         }
 
         // Sniff the content; the browser-supplied type can't be trusted. The XML parse below enforces the <svg> root.
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime_type = finfo_file($finfo, $file["tmp_name"]);
-        finfo_close($finfo);
 
         if (!in_array($mime_type, ["image/svg+xml", "text/xml", "application/xml", "text/plain"], true)) {
             $file["error"] = "File is not a valid SVG.";
@@ -52,7 +71,7 @@ function ownframework_sanitize_svg($file)
     }
     return $file;
 }
-add_filter("wp_handle_upload_prefilter", "ownframework_sanitize_svg");
+add_filter("wp_handle_sideload_prefilter", "ownframework_sanitize_svg_file");
 
 /**
  * Parses the SVG as XML and strips dangerous nodes/attributes. Deliberately not
@@ -70,7 +89,8 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
     // "use" stays: it's how internal icon-sprite references (href="#id") work.
     // The attribute pass below strips any external/javascript: href it carries.
     $dangerous_tags = ["script", "foreignobject", "iframe", "embed", "object", "set"];
-    $url_attributes = ["href", "xlink:href", "src"];
+    // Compared with the local name, so any namespace prefix counts.
+    $url_attributes = ["href", "src"];
 
     libxml_use_internal_errors(true);
     $dom = new DOMDocument();
@@ -81,7 +101,17 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
         return null;
     }
 
+    // The text check above does not cover every encoding, so ask the parser too.
+    if ($dom->doctype !== null) {
+        return null;
+    }
+
     $xpath = new DOMXPath($dom);
+
+    // Processing instructions such as xml-stylesheet have no use in an SVG asset.
+    foreach (iterator_to_array($xpath->query("//processing-instruction()")) as $node) {
+        $node->parentNode->removeChild($node);
+    }
 
     foreach ($dangerous_tags as $tag) {
         foreach (iterator_to_array($xpath->query("//*[translate(local-name(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')='{$tag}']")) as $node) {
@@ -92,7 +122,8 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
     // <animate attributeName="href" to="javascript:…"> rewrites a link at
     // runtime, after the attribute pass below has looked at it.
     foreach (iterator_to_array($xpath->query("//*[translate(local-name(), 'ANIMTE', 'animte')='animate']")) as $node) {
-        if ($node instanceof DOMElement && in_array(strtolower($node->getAttribute("attributeName")), ["href", "xlink:href"], true)) {
+        // "href" with or without a prefix.
+        if ($node instanceof DOMElement && preg_match('/(^|:)href$/', strtolower(trim($node->getAttribute("attributeName"))))) {
             $node->parentNode->removeChild($node);
         }
     }
@@ -110,18 +141,18 @@ function ownframework_sanitize_svg_content(string $svg_content): ?string
 
             $is_event_handler = str_starts_with($name, "on");
             $compact           = preg_replace('/[\x00-\x20]+/', "", $value);
-            $is_unsafe_url     = in_array($name, $url_attributes, true)
+            $is_unsafe_url     = in_array(strtolower($attr->localName), $url_attributes, true)
                 && preg_match('/^(javascript|data|vbscript):/i', $compact);
             $is_unsafe_style   = $name === "style"
                 && preg_match('/javascript:|expression\s*\(/i', $value);
 
             if ($is_event_handler || $is_unsafe_url || $is_unsafe_style) {
-                $attributes_to_remove[] = $attr->nodeName;
+                $attributes_to_remove[] = $attr;
             }
         }
 
-        foreach ($attributes_to_remove as $attr_name) {
-            $element->removeAttribute($attr_name);
+        foreach ($attributes_to_remove as $attr) {
+            $element->removeAttributeNode($attr);
         }
     }
 
