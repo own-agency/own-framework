@@ -41,8 +41,49 @@ jobs:
       - name: PHP lint
         run: git ls-files '*.php' -z | xargs -0 -n1 php -l > /dev/null
 
+      - name: Editor scripts parse
+        run: node tests/check-editor-js.mjs
+
       - name: Build and lint JS
         run: |
           pnpm install --frozen-lockfile
           pnpm lint:developer
           pnpm build
+
+  # Renders every block, pattern and template, including old saved markup, on
+  # the oldest supported WordPress/PHP (style.css) and on the newest.
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: minimum
+            core: '"https://wordpress.org/wordpress-6.6.zip"'
+            php: '8.0'
+          - name: latest
+            core: 'null'
+            php: '8.4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Start WordPress
+        run: |
+          printf '{"core": %s, "phpVersion": "%s"}\n' '${{ matrix.core }}' '${{ matrix.php }}' > .wp-env.override.json
+          # Outside the repo: its devEngines makes npm refuse to run there.
+          (cd "$RUNNER_TEMP" && npm install -g @wordpress/env@12.4.1)
+          wp-env start
+
+      - name: Activate Secure Custom Fields and the theme
+        run: |
+          wp-env run cli bash -c 'wp plugin install secure-custom-fields --version=6.9.13 --activate'
+          wp-env run cli bash -c 'wp theme activate own-framework'
+
+      - name: Render everything
+        run: |
+          wp-env run cli bash -c 'wp eval-file wp-content/themes/own-framework/tests/render-smoke.php'
+          wp-env run cli bash -c 'if grep -F "themes/own-framework" wp-content/debug.log; then exit 1; fi'
