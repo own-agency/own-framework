@@ -43,6 +43,9 @@ release workflow uses that section as the release notes.
 - Multisite pattern sync could overwrite a pattern a subsite had made itself,
   when it had the same title as one on the main site. Such a pattern is now
   left alone and the main site's pattern is added next to it.
+- Agenda-koppeling: a moment that became recurring or incomplete in the
+  calendar was moved to the trash. It now stays on the site as it was, and the
+  sync log names it. Moments already in the trash can be restored by hand.
 
 ### Security
 
