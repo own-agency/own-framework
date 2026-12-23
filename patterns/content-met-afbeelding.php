@@ -2,7 +2,7 @@
 /**
  * Title: Content met afbeelding
  * Slug: own-framework/content-met-afbeelding
- * Categories: own-framework
+ * Categories: own-framework-tekst
  * Description: Titel, tekst en een knop naast een afbeelding. Wissel de kant via de "Media & tekst"-knop in de blok-toolbar.
  * Keywords: content, afbeelding, sectie, media, tekst
  */

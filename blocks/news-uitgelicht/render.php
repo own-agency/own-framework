@@ -55,9 +55,9 @@ $count = max(1, (int) ($block['count'] ?? 3));
 $layout = ($block['layout'] ?? 'grid') === 'slider' ? 'slider' : 'grid';
 $accent = $block['accentColor'] ?? '';
 $card_link_color = $block['cardLinkColor'] ?? '';
-$nav_color = $block['navColor'] ?: 'var(--wp--preset--color--primary)';
+$nav_color = ($block['navColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 $show_pagination = !empty($block['showPagination']);
-$pagination_color = $block['paginationColor'] ?: 'var(--wp--preset--color--primary)';
+$pagination_color = ($block['paginationColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 
 // parts/card.php's eigen $args['title_level'] — zie acf/vacatures-uitgelicht/
 // render.php's identieke $card_args voor de volle reden.

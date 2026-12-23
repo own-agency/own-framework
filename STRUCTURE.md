@@ -92,7 +92,7 @@ own-framework/
 │   ├── shapes/             (get_template_part()), since templates/*.html can't
 │   └── layout/             call PHP at all. Currently empty either way.
 │
-├── patterns/                WordPress block patterns ONLY. Currently empty.
+├── patterns/                WordPress block patterns ONLY: sections and pagina-*.
 │
 ├── inc/
 │   ├── functions/          Theme-wide features and helpers. Autoloaded.
@@ -150,8 +150,10 @@ Custom block categories are registered in `functions.php`'s
 see `CLAUDE.md`'s "Vacancies" section) and `own-framework-agenda` (the five
 `agenda`-related blocks, see `CLAUDE.md`'s "Agenda" section) — pick whichever
 actually describes a new block in its `block.json`. WordPress' own bundled/wordpress.org patterns are disabled
-(`inc/functions/block-patterns.php`), so the Patterns tab starts empty too,
-ready for your own.
+(`inc/functions/block-patterns.php`), so the Patterns tab only shows the
+theme's own from `patterns/`. The `pagina-*` patterns are full-page starting
+points made of `core/pattern` references to the section patterns. Coloured
+sections use `primary` with `base` text, so `primary` needs to be a dark colour.
 
 ---
 

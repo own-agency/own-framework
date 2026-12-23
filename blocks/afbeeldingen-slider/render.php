@@ -32,13 +32,13 @@ defined('ABSPATH') || exit();
 $title = trim($block['title'] ?? '');
 $images = $block['images'] ?? [];
 $slider_version = ($block['sliderVersion'] ?? 'default') === 'thumbs' ? 'thumbs' : 'default';
-$nav_color = $block['navColor'] ?: 'var(--wp--preset--color--primary)';
+$nav_color = ($block['navColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 // De miniaturenstrook (sliderVersion "thumbs") vervangt de rol van de
 // paginatie-bolletjes (die tonen nu al welke afbeelding actief is) — een
 // eerder ingeschakelde toggle van vóór het wisselen naar "thumbs" negeren
 // i.p.v. allebei tegelijk te tonen.
 $show_pagination = !empty($block['showPagination']) && $slider_version !== 'thumbs';
-$pagination_color = $block['paginationColor'] ?: 'var(--wp--preset--color--primary)';
+$pagination_color = ($block['paginationColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 
 if (!empty($block['style']['color']['background'])) {
     $bg_value = $block['style']['color']['background'];
