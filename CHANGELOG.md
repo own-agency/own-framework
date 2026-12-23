@@ -37,6 +37,9 @@ release workflow uses that section as the release notes.
   padding in the editor. Both now stay as on the website.
 - Undo after inserting a pattern or several blocks took one click per theme
   block. Inserting is now a single undo step.
+- The theme no longer stops with a fatal error on WordPress 6.6.
+- A PHP warning from the footer contact block on sites without social media
+  links.
 
 ### Changed
 
