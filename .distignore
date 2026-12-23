@@ -20,3 +20,6 @@
 .distignore
 .gitignore
 .DS_Store
+/tests
+/.wp-env.json
+/.wp-env.override.json

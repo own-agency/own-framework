@@ -15,3 +15,6 @@
 # Calendar exports (.ics) used for testing the agenda import hold a client's
 # planning: never commit them.
 /*.ics
+
+# Written by CI to pick the WordPress and PHP version.
+/.wp-env.override.json
