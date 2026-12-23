@@ -205,14 +205,43 @@ function ownframework_agenda_sync_inner(array $result): array
         return $result;
     }
 
-    $removals = ownframework_agenda_sync_removals($prepared['items'], $excluded);
+    // Still in the calendar, but not readable any more (now recurring or
+    // incomplete): not the same as removed, so the moment stays as it is. Not
+    // for "niet overnemen" titles, and not for cancelled ones.
+    $unreadable = [];
+    foreach ($prepared['skipped'] as $skip) {
+        if (
+            $skip['uid'] !== ''
+            && in_array($skip['reason'], ['recurring', 'incomplete'], true)
+            && !($skip_words && ownframework_agenda_title_has_skip_word($skip['summary'], $skip_words))
+        ) {
+            $unreadable[$skip['uid']] = true;
+        }
+    }
+
+    $removals = ownframework_agenda_sync_removals($prepared['items'], $excluded, $unreadable);
+    $held_message = '';
+    if ($removals['held']) {
+        $held_message = sprintf(
+            /* translators: 1: number of moments, 2: their titles */
+            _n(
+                '%1$d moment is in de agenda nu herhalend of onvolledig en blijft op de site zoals het was: %2$s.',
+                '%1$d momenten zijn in de agenda nu herhalend of onvolledig en blijven op de site zoals ze waren: %2$s.',
+                count($removals['held']),
+                'own-framework'
+            ),
+            count($removals['held']),
+            implode(', ', array_map('get_the_title', array_slice($removals['held'], 0, 5)))
+                . (count($removals['held']) > 5 ? ', …' : '')
+        );
+    }
 
     if ($result['dry_run']) {
         $result['counts'] = array_count_values(array_column($prepared['items'], 'action'));
         $result['removed'] = count($removals['remove']);
         $result['kept'] = count($removals['keep']);
         $result['ok'] = true;
-        $result['message'] = __('Dry run: niets opgeslagen.', 'own-framework');
+        $result['message'] = trim(__('Dry run: niets opgeslagen.', 'own-framework') . ' ' . $held_message);
         return $result;
     }
 
@@ -241,6 +270,9 @@ function ownframework_agenda_sync_inner(array $result): array
             count($excluded)
         );
     }
+    if ($held_message !== '') {
+        $messages[] = $held_message;
+    }
     $result['message'] = implode(' ', $messages);
 
     return $result;
@@ -249,18 +281,27 @@ function ownframework_agenda_sync_inner(array $result): array
 /**
  * Feed moments that are no longer in the feed.
  *
- * @param array<string, true> $excluded UIDs left out as internal ("niet overnemen"): removed even when past.
- * @return array{remove: list<int>, keep: list<int>} keep = gone from the feed but protected.
+ * @param array<string, true> $excluded   UIDs left out as internal ("niet overnemen"): removed even when past.
+ * @param array<string, true> $unreadable UIDs the feed still has but the parser skipped: never removed.
+ * @return array{remove: list<int>, keep: list<int>, held: list<int>} keep = gone from the feed but protected; held = still in the feed but unreadable.
  */
-function ownframework_agenda_sync_removals(array $items, array $excluded = []): array
+function ownframework_agenda_sync_removals(array $items, array $excluded = [], array $unreadable = []): array
 {
     $in_feed = array_flip(array_column($items, 'uid'));
     $today = current_time('Ymd');
     $remove = [];
     $keep = [];
+    $held = [];
 
     foreach (ownframework_agenda_uid_map() as $uid => $existing) {
         if ($existing['source'] !== 'ics-feed' || $existing['status'] !== 'publish' || isset($in_feed[$uid])) {
+            continue;
+        }
+        if (isset($unreadable[$uid])) {
+            // Past ones stay without a mention, as before.
+            if ((string) get_post_meta($existing['id'], 'agenda_sort_end', true) >= $today) {
+                $held[] = $existing['id'];
+            }
             continue;
         }
 
@@ -283,7 +324,7 @@ function ownframework_agenda_sync_removals(array $items, array $excluded = []): 
         $remove[] = $existing['id'];
     }
 
-    return ['remove' => $remove, 'keep' => $keep];
+    return ['remove' => $remove, 'keep' => $keep, 'held' => $held];
 }
 
 function ownframework_agenda_sync_log(array $result): void

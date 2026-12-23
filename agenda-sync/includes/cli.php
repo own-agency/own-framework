@@ -64,5 +64,5 @@ WP_CLI::add_command('own-agenda sync', function (array $args, array $assoc): voi
     }
     WP_CLI::log("  naar prullenbak: {$result['removed']}");
     WP_CLI::log("  weg uit agenda maar bewaard: {$result['kept']}");
-    WP_CLI::success($result['dry_run'] ? 'Dry run: niets opgeslagen.' : 'Klaar.' . ($result['message'] !== '' ? ' ' . $result['message'] : ''));
+    WP_CLI::success($result['dry_run'] ? $result['message'] : 'Klaar.' . ($result['message'] !== '' ? ' ' . $result['message'] : ''));
 });

@@ -140,7 +140,12 @@ function ownframework_ics_finish_event(array $event, array &$result): void
     $summary = isset($event['SUMMARY']) ? ownframework_ics_unescape($event['SUMMARY']['value']) : '';
 
     if (isset($event['RRULE']) || isset($event['RDATE']) || isset($event['RECURRENCE-ID'])) {
-        $result['skipped'][] = ['uid' => $uid, 'summary' => $summary, 'reason' => 'recurring'];
+        // A whole series that is cancelled is gone, not merely unreadable:
+        // the sync may take it off the site. A cancelled single occurrence
+        // (RECURRENCE-ID) says nothing about the series.
+        $cancelled = !isset($event['RECURRENCE-ID'])
+            && strtoupper(trim($event['STATUS']['value'] ?? '')) === 'CANCELLED';
+        $result['skipped'][] = ['uid' => $uid, 'summary' => $summary, 'reason' => $cancelled ? 'cancelled' : 'recurring'];
         return;
     }
     if ($uid === '' || !isset($event['DTSTART'])) {
