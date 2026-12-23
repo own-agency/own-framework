@@ -40,6 +40,9 @@ release workflow uses that section as the release notes.
 - The theme no longer stops with a fatal error on WordPress 6.6.
 - A PHP warning from the footer contact block on sites without social media
   links.
+- Multisite pattern sync could overwrite a pattern a subsite had made itself,
+  when it had the same title as one on the main site. Such a pattern is now
+  left alone and the main site's pattern is added next to it.
 
 ### Security
 
