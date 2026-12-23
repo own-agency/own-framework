@@ -36,6 +36,11 @@ defined('ABSPATH') || exit();
  * om het bestand zelf gevonden te krijgen.
  */
 add_action('init', function () {
+    // Since WordPress 6.7; only titles and descriptions for the Site Editor.
+    if (!function_exists('register_block_template')) {
+        return;
+    }
+
     register_block_template('own-framework//archive-vacancy', [
         'title' => __('Vacatures archief', 'own-framework'),
         'description' => __('Archiefpagina van de vacatures: acf/vacature-hero (zoeken) en acf/vacatures (filters, sortering, resultaten).', 'own-framework'),
