@@ -141,6 +141,24 @@ add_filter('pre_render_block', function (?string $pre_render, array $parsed_bloc
     return $pre_render;
 }, 10, 2);
 
+// In de editor een melding in plaats van de preview: anders staat daar inhoud
+// die de website nooit toont.
+add_action('acf_block_render_template', function (array $block, $content = '', $is_preview = false): void {
+    if ($is_preview && in_array($block['name'], ownframework_disabled_blocks(), true)) {
+        ob_start();
+    }
+}, 8, 3);
+
+add_action('acf_block_render_template', function (array $block, $content = '', $is_preview = false): void {
+    if ($is_preview && in_array($block['name'], ownframework_disabled_blocks(), true)) {
+        ob_end_clean();
+        get_template_part('template-parts/components/empty-state', null, [
+            'title' => __('Dit blok staat niet op de website', 'own-framework'),
+            'text' => __('Dit inhoudstype is uitgeschakeld voor deze website. Verwijder het blok, of laat het inhoudstype weer aanzetten.', 'own-framework'),
+        ]);
+    }
+}, 12, 3);
+
 // archive-{type}/single-{type} uit de Site Editor-templatelijst.
 add_filter('get_block_templates', function (array $templates): array {
     $disabled = ownframework_disabled_post_types();

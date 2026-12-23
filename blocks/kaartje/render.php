@@ -65,7 +65,7 @@ $image_full_width = !empty($block['imageFullWidth']);
 // Al resolved naar een "var(--wp--preset--color--<slug>)" (of een losse
 // hex-waarde) door editor.js's eigen resolveToPresetVar() — zelfde patroon
 // als acf/content-blok's eigen $bg_value.
-$bg_value = $block['backgroundColor'] ?: '';
+$bg_value = ($block['backgroundColor'] ?? '') ?: '';
 $has_bg = $bg_value !== '';
 
 // "own-surface" (app.css) alleen zonder gekozen achtergrondkleur — zelfde

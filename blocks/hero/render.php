@@ -60,7 +60,7 @@ $overlay_opacity = max(0, min(100, (int) ($block['overlayOpacity'] ?? 40)));
 $image_position = ($block['imagePosition'] ?? 'right') === 'left' ? 'left' : 'right';
 $show_pagination = !empty($block['showPagination']);
 $show_breadcrumbs = !empty($block['showBreadcrumbs']);
-$pagination_color = $block['paginationColor'] ?: 'var(--wp--preset--color--primary)';
+$pagination_color = ($block['paginationColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 $slider_effect = ($block['sliderEffect'] ?? 'slide') === 'fade' ? 'fade' : 'slide';
 
 // ownframework_resolve_block_image() (inc/functions/image-helpers.php), plus

@@ -42,7 +42,8 @@ results grid, apply CTA, a featured-vacancies block for regular pages — and
 a full agenda (`agenda` CPT) block set the same way — archive hero + a
 filterable/sortable results grid with a list/grid toggle, single-moment
 hero, a share bar with optional signup, a featured-moments block for regular pages);
-`patterns/` and every `template-parts/` subfolder still start empty.
+`patterns/` holds section and full-page block patterns; every `template-parts/`
+subfolder still starts empty.
 See `STRUCTURE.md` for the full picture.
 
 - `templates/` — block templates (`index.html`, `single.html`, `page.html`, `404.html`, `archive-vacancy.html`, `single-vacancy.html`, `archive-agenda.html`, `single-agenda.html`) — the actual front-end entry point

@@ -98,7 +98,7 @@ $is_bleed = !$is_horizontal && $has_image && $image_full_width;
 // waarde) door editor.js's eigen resolveToPresetVar() — hier gewoon direct
 // bruikbaar, geen "var(...)"-wrapping meer nodig zoals bij een native
 // backgroundColor-slug.
-$bg_value = $block['backgroundColor'] ?: '';
+$bg_value = ($block['backgroundColor'] ?? '') ?: '';
 $has_bg = $bg_value !== '';
 
 // "@container" hoort HIER op de root, niet los op de flex-rij hieronder:

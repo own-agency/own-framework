@@ -85,7 +85,8 @@
 }
 
 /* Ties .prose to this site's own editable brand palette (Ontwerp → Kleuren)
-   instead of Tailwind Typography's generic gray scale — same "no CSS-only
+   instead of Tailwind Typography's generic gray scale (the editor canvas has no
+   .main-own-content, hence the second selector) — same "no CSS-only
    colour system that bypasses Global Styles" reasoning as CLAUDE.md's own
    "Brand identity" section. Scoped to .main-own-content (every top-level
    template's <main>, see templates/*.html) rather than a bare .prose: this
@@ -94,7 +95,8 @@
    untouched — acf/hero's and acf/cta's own .prose-invert (a photo/video
    background) already reads fine against Typography's own light-on-dark
    defaults, and there's no equivalent "dark brand palette" to point it at. */
-.main-own-content .prose {
+.main-own-content .prose,
+.editor-styles-wrapper .prose {
   --tw-prose-body: var(--wp--preset--color--contrast);
   --tw-prose-headings: var(--wp--preset--color--contrast);
   --tw-prose-bold: var(--wp--preset--color--contrast);

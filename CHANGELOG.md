@@ -10,6 +10,39 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Ready-made block patterns for the sections that come back on most sites:
+  page header, content with side navigation, audience cards, image and text,
+  features (4 or 6), contact closer, text with FAQ, and highlighted news,
+  vacancies or agenda.
+- Four full-page patterns (Homepage, Doelgroeppagina, Informatiepagina,
+  Contactpagina) under "OWN Hele pagina's", offered when creating a new page.
+- Section patterns are grouped as "OWN Sectie: …" (tekst en beeld, kaarten,
+  actueel, contact en vragen).
+- Section patterns for a call to action, photo gallery and step-by-step
+  process.
+- Inserting a full-page pattern into a page that already has a header adds
+  only the sections; the second header is removed with a notice.
+
+### Fixed
+
+- The editor now matches the website on: sliders (including thumbnails),
+  process step numbers, heading and text colour, and the video play button.
+- A block of a switched-off content type says so in the editor instead of
+  showing content the website never shows.
+- PHP warnings in the editor preview of blocks without saved colour settings.
+- Clicking a theme block in the editor made its spacing, colour and
+  alignment disappear, so the page jumped. The page header never showed its
+  padding in the editor. Both now stay as on the website.
+- Undo after inserting a pattern or several blocks took one click per theme
+  block. Inserting is now a single undo step.
+
+### Changed
+
+- Inserted patterns are fully editable: WordPress' content-only mode for
+  unsynced patterns is off.
+
 ## [1.8.2] - 2026-12-17
 
 ### Fixed

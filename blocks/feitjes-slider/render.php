@@ -47,10 +47,10 @@ defined('ABSPATH') || exit();
 $title = trim($block['title'] ?? '');
 $facts = $block['facts'] ?? [];
 $show_pagination = !empty($block['showPagination']);
-$nav_color = $block['navColor'] ?: 'var(--wp--preset--color--primary)';
-$pagination_color = $block['paginationColor'] ?: 'var(--wp--preset--color--primary)';
-$value_color = $block['valueColor'] ?: 'var(--wp--preset--color--primary)';
-$label_color = $block['labelColor'] ?: '';
+$nav_color = ($block['navColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
+$pagination_color = ($block['paginationColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
+$value_color = ($block['valueColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
+$label_color = ($block['labelColor'] ?? '') ?: '';
 
 // Zonder eigen labelkleur geen inline color: het label erft dan de tekstkleur
 // van de sectie (zie de docblock hierboven). Trailing ";" om dezelfde reden
