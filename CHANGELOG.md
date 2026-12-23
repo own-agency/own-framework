@@ -10,6 +10,8 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-23
+
 ### Added
 
 - Ready-made block patterns for the sections that come back on most sites:
@@ -59,6 +61,12 @@ release workflow uses that section as the release notes.
 
 - Inserted patterns are fully editable: WordPress' content-only mode for
   unsynced patterns is off.
+
+### Notes for the release
+
+- Purge the page cache (Cloudflare, WP Rocket) after updating, so cached pages
+  don't keep pointing at the old scripts and styles.
+- Nothing is migrated: existing pages, fields and settings stay as they are.
 
 ## [1.8.2] - 2026-12-17
 
@@ -410,7 +418,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/own-agency/own-framework/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/own-agency/own-framework/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/own-agency/own-framework/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/own-agency/own-framework/compare/v1.7.3...v1.8.0
