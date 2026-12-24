@@ -34,7 +34,7 @@ function ownframework_agenda_term_own_color(WP_Term $term): string
         return '';
     }
 
-    $raw = (string) get_field('agenda_categorie_kleur', $term, false);
+    $raw = (string) ownframework_get_field('agenda_categorie_kleur', $term, false);
     if ($raw === '' || in_array($raw, ['transparent', 'white', 'custom:'], true)) {
         return '';
     }
@@ -188,9 +188,9 @@ function ownframework_agenda_calendar_events(string $from, string $to, array $pa
         }
 
         $has_page = ownframework_agenda_has_page($id);
-        $multi = (get_field('event_type', $id) ?: 'single') === 'multi';
-        $start_time = !$multi && !get_field('all_day', $id) ? (string) get_field('start_time', $id) : '';
-        $end_time = $start_time !== '' ? (string) get_field('end_time', $id) : '';
+        $multi = (ownframework_get_field('event_type', $id) ?: 'single') === 'multi';
+        $start_time = !$multi && !ownframework_get_field('all_day', $id) ? (string) ownframework_get_field('start_time', $id) : '';
+        $end_time = $start_time !== '' ? (string) ownframework_get_field('end_time', $id) : '';
         $terms = get_the_terms($id, 'agenda-categorie');
         $terms = is_array($terms) ? $terms : [];
         // A moment takes its first category's colour; none = the block's

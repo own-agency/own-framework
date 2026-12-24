@@ -40,10 +40,15 @@ function ownframework_agenda_features(?int $blog_id = null): array
 }
 
 /**
- * A feature only runs while the agenda content type itself is on for the site.
+ * A feature only runs while the agenda content type itself is on for the site
+ * and SCF is active: the import writes SCF fields.
  */
 function ownframework_agenda_feature_enabled(string $feature): bool
 {
+    if (!function_exists('update_field')) {
+        return false;
+    }
+
     if (function_exists('ownframework_post_type_disabled') && ownframework_post_type_disabled(OWNFRAMEWORK_AGENDA_POST_TYPE)) {
         return false;
     }

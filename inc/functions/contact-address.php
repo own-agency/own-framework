@@ -35,7 +35,7 @@ function ownframework_get_contact_address(): array
         return $cache;
     }
 
-    $contact = function_exists('get_field') ? (get_field('contact', 'option') ?: []) : [];
+    $contact = function_exists('get_field') ? (ownframework_get_field('contact', 'option') ?: []) : [];
     $raw = is_array($contact) ? ($contact['address'] ?? '') : '';
 
     if (is_array($raw)) {
