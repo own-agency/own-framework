@@ -31,3 +31,24 @@ add_filter('block_editor_settings_all', function (array $settings): array {
     $settings['disableContentOnlyForUnsyncedPatterns'] = true;
     return $settings;
 });
+
+// A pattern built around a block of a switched-off content type (developer
+// page) would leave only its heading and button on the website, so it is not
+// offered. Priority 20: after WordPress registered the theme's patterns (10).
+add_action('init', function (): void {
+    if (!function_exists('ownframework_post_type_disabled')) {
+        return;
+    }
+
+    $patterns = [
+        'own-framework/vacatures-uitgelicht' => 'vacancy',
+        'own-framework/agenda-uitgelicht' => 'agenda',
+        'own-framework/tekst-met-veelgestelde-vragen' => 'faq',
+    ];
+    $registry = WP_Block_Patterns_Registry::get_instance();
+    foreach ($patterns as $slug => $post_type) {
+        if (ownframework_post_type_disabled($post_type) && $registry->is_registered($slug)) {
+            unregister_block_pattern($slug);
+        }
+    }
+}, 20);
