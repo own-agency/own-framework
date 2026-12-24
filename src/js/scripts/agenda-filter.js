@@ -77,6 +77,10 @@ Object.keys(taxonomyFilters).forEach((key) => {
   initialFilters[key] = Array.isArray(activeTerms[key]) ? [...activeTerms[key]] : [];
 });
 
+// The list request in flight; a newer one aborts it, so a slow answer can
+// never overwrite the newer results.
+let listRequest = null;
+
 Alpine.store("agendaFilters", {
   taxonomyFilters,
   filters: initialFilters,
@@ -219,8 +223,12 @@ Alpine.store("agendaFilters", {
     const results = document.querySelector("[data-own-agenda-results]");
     if (results) results.style.opacity = "0.4";
 
+    listRequest?.abort();
+    const request = new AbortController();
+    listRequest = request;
+
     try {
-      const response = await fetch(`${window.OwnAgenda.endpoint}?${params.toString()}`);
+      const response = await fetch(`${window.OwnAgenda.endpoint}?${params.toString()}`, { signal: request.signal });
       const data = await response.json();
       if (!data.success) return;
 
@@ -242,10 +250,16 @@ Alpine.store("agendaFilters", {
       this.periodeCounts = data.periode_counts || this.periodeCounts;
       this.monthCounts = data.month_counts || this.monthCounts;
     } catch (error) {
-      console.error("Error filtering agenda:", error);
+      if (error.name !== "AbortError") {
+        console.error("Error filtering agenda:", error);
+      }
     } finally {
-      this.loading = false;
-      if (results) results.style.opacity = "";
+      // Only the latest request clears the loading state.
+      if (listRequest === request) {
+        listRequest = null;
+        this.loading = false;
+        if (results) results.style.opacity = "";
+      }
     }
   },
 
