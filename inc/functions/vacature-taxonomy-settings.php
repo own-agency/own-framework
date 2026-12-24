@@ -57,7 +57,7 @@ function ownframework_vacature_taxonomy_icon(string $taxonomy): string
         return '';
     }
 
-    $settings = get_field($taxonomy, 'option');
+    $settings = ownframework_get_field($taxonomy, 'option');
 
     return is_array($settings) ? (string) ($settings['icon'] ?? '') : '';
 }

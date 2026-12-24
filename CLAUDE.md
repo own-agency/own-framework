@@ -36,6 +36,16 @@ render exactly the same way regardless. Don't assume "full block theme" means
 block, `functions.php`/`inc/` are unchanged. Only the top-level page templates
 became `.html`.
 
+## SCF is required
+
+WordPress ignores `Requires Plugins` in a theme's `style.css`, so
+`inc/functions/scf-dependency.php` shows an admin notice with an
+install/activate button. **Never declare `get_field()` or any other SCF
+function in the theme**, not even as a fallback: SCF declares them unguarded,
+so activating it then fatals with "Cannot redeclare". Outside a block's
+`render.php` (which only runs with SCF active), read fields with
+`ownframework_get_field()` and guard other SCF calls with `function_exists()`.
+
 ## The placement rule
 
 > **A file lives next to its only consumer.** `template-parts/` is for markup

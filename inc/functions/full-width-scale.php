@@ -30,7 +30,7 @@ defined("ABSPATH") || exit();
  */
 function ownframework_get_full_width_max(): int
 {
-    $width_field = get_field("width", "option") ?: [];
+    $width_field = ownframework_get_field("width", "option") ?: [];
     $max_width = (int) ($width_field["full"] ?? 1440);
 
     return $max_width > 0 ? $max_width : 1440;

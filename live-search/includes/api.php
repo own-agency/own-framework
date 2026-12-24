@@ -106,7 +106,7 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 		$acf_data = [];
 		if ($has_acf && function_exists('get_field')) {
 			foreach ($acf_display as $field_key) {
-				$value = get_field($field_key, $post->ID);
+				$value = ownframework_get_field($field_key, $post->ID);
 				if (!empty($value) && is_string($value)) {
 					$acf_data[$field_key] = wp_strip_all_tags($value);
 				}

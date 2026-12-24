@@ -10,12 +10,19 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Admin notice with a button to install or activate Secure Custom Fields,
+  which the theme requires.
+
 ### Changed
 
 - After an update, each site rebuilds its URL rules once (no URLs change).
 
 ### Fixed
 
+- Activating Secure Custom Fields on a new website no longer ends in a fatal
+  error ("Cannot redeclare get_field()").
 - Patterns for vacancies, agenda or FAQ are no longer offered on a site where
   that content type is switched off.
 - The form block without a form shows its message to logged-in editors only,

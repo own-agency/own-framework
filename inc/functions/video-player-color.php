@@ -22,7 +22,7 @@ defined("ABSPATH") || exit();
  */
 function ownframework_video_player_color_css(): string
 {
-    $color = get_field("video_player", "option")["color"] ?? "";
+    $color = ownframework_get_field("video_player", "option")["color"] ?? "";
     $value = $color !== "" ? $color : "var(--wp--preset--color--primary)";
 
     // Video.js leidt de tekstkleur óp de accentkleur zelf af via CSS
