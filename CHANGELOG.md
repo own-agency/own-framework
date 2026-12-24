@@ -18,6 +18,9 @@ release workflow uses that section as the release notes.
   no longer to visitors.
 - A button from a pattern that has no link yet stays off the website; it is
   still visible in the editor.
+- Filtering the agenda, vacancies, news or stories and typing in the search
+  field could show an older answer on a slow connection. The agenda list also
+  keeps the search term in its address after filtering.
 
 ## [1.9.0] - 2026-12-23
 
