@@ -19,8 +19,8 @@ $own_placeholder_url = esc_url(get_template_directory_uri() . '/media/images/pla
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons {"align":"wide"} -->
-<div class="wp-block-buttons alignwide"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Meer informatie</a></div>
+<div class="wp-block-buttons alignwide"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Meer informatie</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div><figure class="wp-block-media-text__media"><img src="<?php echo $own_placeholder_url; ?>" alt=""/></figure></div>
 <!-- /wp:media-text -->

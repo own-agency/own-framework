@@ -26,16 +26,16 @@
 
 <!-- wp:accordion-panel -->
 <div role="region" class="wp-block-accordion-panel"><!-- wp:buttons {"align":"wide","layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->
-<div class="wp-block-buttons alignwide"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Eerste link</a></div>
+<div class="wp-block-buttons alignwide"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Eerste link</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Tweede link</a></div>
+<!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Tweede link</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Derde link</a></div>
+<!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Derde link</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:accordion-panel --></div>
@@ -62,16 +62,16 @@
 
 <!-- wp:accordion-panel -->
 <div role="region" class="wp-block-accordion-panel"><!-- wp:buttons {"align":"wide","layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->
-<div class="wp-block-buttons alignwide"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Eerste link</a></div>
+<div class="wp-block-buttons alignwide"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Eerste link</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Tweede link</a></div>
+<!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Tweede link</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Derde link</a></div>
+<!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Derde link</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:accordion-panel --></div>
@@ -98,16 +98,16 @@
 
 <!-- wp:accordion-panel -->
 <div role="region" class="wp-block-accordion-panel"><!-- wp:buttons {"align":"wide","layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->
-<div class="wp-block-buttons alignwide"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Eerste link</a></div>
+<div class="wp-block-buttons alignwide"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Eerste link</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Tweede link</a></div>
+<!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Tweede link</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Derde link</a></div>
+<!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Derde link</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:accordion-panel --></div>

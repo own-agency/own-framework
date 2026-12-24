@@ -20,8 +20,8 @@ $own_placeholder_url = esc_url(get_template_directory_uri() . '/media/images/pla
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
-<div class="wp-block-buttons"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Meer informatie</a></div>
+<div class="wp-block-buttons"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Meer informatie</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons -->
 </div></div>
