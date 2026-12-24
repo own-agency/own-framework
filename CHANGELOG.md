@@ -32,6 +32,8 @@ release workflow uses that section as the release notes.
 - Filtering the agenda, vacancies, news or stories and typing in the search
   field could show an older answer on a slow connection. The agenda list also
   keeps the search term in its address after filtering.
+- In the editor the page title lines up with the blocks below it on wide
+  screens.
 
 ## [1.9.0] - 2026-12-23
 
