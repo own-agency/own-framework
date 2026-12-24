@@ -10,6 +10,9 @@ import Alpine from "alpinejs";
 // registered by the time it runs, or markup using $store.searchDialog/
 // $store.liveSearch on first paint initialises against undefined.
 
+// The search request in flight (see cancel()).
+let searchRequest = null;
+
 Alpine.store("searchDialog", {
   isOpen: false,
 
@@ -36,34 +39,50 @@ Alpine.store("liveSearch", {
   error: null,
   _timer: null,
 
+  // Stops the debounce timer and the request in flight, so an old answer can
+  // never land after the query changed, was emptied or the dialog closed.
+  cancel() {
+    clearTimeout(this._timer);
+    searchRequest?.abort();
+    searchRequest = null;
+    this.loading = false;
+  },
+
   search() {
     const q = this.query.trim();
+    this.cancel();
     if (q.length < window.OwnLiveSearch.minChars) {
       this.results = [];
       this.searched = false;
+      this.error = null;
       return;
     }
 
-    clearTimeout(this._timer);
     this._timer = setTimeout(async () => {
       this.loading = true;
       this.error = null;
+      const request = new AbortController();
+      searchRequest = request;
       try {
         const url = `${window.OwnLiveSearch.endpoint}?q=${encodeURIComponent(q)}`;
         // No X-WP-Nonce: the endpoint is public, and a nonce baked into
         // page-cached HTML (Cloudflare, WP Rocket) expires after 12-24h,
         // after which WordPress rejects every request with a 403.
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: request.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         this.results = data.results ?? [];
         this.total = data.total ?? 0;
       } catch (err) {
+        if (err.name === "AbortError") return;
         this.error = err.message;
         this.results = [];
       } finally {
-        this.loading = false;
-        this.searched = true;
+        if (searchRequest === request) {
+          searchRequest = null;
+          this.loading = false;
+          this.searched = true;
+        }
       }
     }, window.OwnLiveSearch.debounce);
   },
@@ -83,6 +102,7 @@ Alpine.store("liveSearch", {
   },
 
   clear() {
+    this.cancel();
     this.query = "";
     this.results = [];
     this.searched = false;
