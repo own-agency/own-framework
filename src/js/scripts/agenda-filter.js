@@ -171,12 +171,12 @@ Alpine.store("agendaFilters", {
       if (this.calendarMonth && this.calendarMonth !== calendarConfig.current) {
         params.set("maand", this.calendarMonth);
       }
-      // Same as the month links' own hrefs, so a reload keeps the search.
-      if (this.searchQuery) {
-        params.set("search", this.searchQuery);
-      }
     } else if (this.periode !== "aankomend") {
       params.set("periode", this.periode);
+    }
+    // Both styles read ?search= on the server, so a reload keeps the search.
+    if (this.searchQuery) {
+      params.set("search", this.searchQuery);
     }
     // Bracketed "month[]", NOT a bare repeated "month=..." like the taxonomy
     // filters below: PHP only keeps the LAST value for a repeated
