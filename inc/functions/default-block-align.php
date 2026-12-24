@@ -82,6 +82,9 @@ function ownframework_get_admin_edited_post_type(): ?string
     return null;
 }
 
+/** Post types waarvan de inhoud standaard Smal is in plaats van Normaal. */
+const OWNFRAMEWORK_SMALL_ALIGN_POST_TYPES = ['post', 'agenda', 'verhaal'];
+
 add_filter('register_block_type_args', function (array $args): array {
     $align_support = $args['supports']['align'] ?? false;
     $allowed_values = true === $align_support
@@ -106,9 +109,23 @@ add_filter('register_block_type_args', function (array $args): array {
         ];
     }
 
-    $small_align_post_types = ['post', 'agenda', 'verhaal'];
     $editing_post_type = ownframework_get_admin_edited_post_type();
-    $args['attributes']['align']['default'] = in_array($editing_post_type, $small_align_post_types, true) ? '' : 'wide';
+    $args['attributes']['align']['default'] = in_array($editing_post_type, OWNFRAMEWORK_SMALL_ALIGN_POST_TYPES, true) ? '' : 'wide';
 
     return $args;
 });
+
+// De titel in de editor even breed als de blocks eronder. WordPress zet 'm
+// altijd op contentSize (Smal), dus zonder dit springt hij op brede schermen
+// in ten opzichte van blocks die standaard Normaal zijn.
+add_filter('block_editor_settings_all', function (array $settings, WP_Block_Editor_Context $context): array {
+    if (empty($context->post) || in_array($context->post->post_type, OWNFRAMEWORK_SMALL_ALIGN_POST_TYPES, true)) {
+        return $settings;
+    }
+
+    $settings['styles'][] = [
+        'css' => '.editor-visual-editor__post-title-wrapper > .wp-block-post-title { max-width: var(--wp--style--global--wide-size); }',
+    ];
+
+    return $settings;
+}, 10, 2);
