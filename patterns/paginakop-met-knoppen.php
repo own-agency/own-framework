@@ -18,12 +18,12 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons {"align":"wide"} -->
-<div class="wp-block-buttons alignwide"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Belangrijkste actie</a></div>
+<div class="wp-block-buttons alignwide"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Belangrijkste actie</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button {"className":"is-style-secondary"} -->
-<div class="wp-block-button is-style-secondary"><a class="wp-block-button__link wp-element-button">Tweede actie</a></div>
+<!-- wp:button {"className":"is-style-secondary own-placeholder-link"} -->
+<div class="wp-block-button is-style-secondary own-placeholder-link"><a class="wp-block-button__link wp-element-button">Tweede actie</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons -->
 <!-- /wp:acf/hero -->

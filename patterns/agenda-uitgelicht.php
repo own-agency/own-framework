@@ -17,8 +17,8 @@
 
 <!-- wp:column {"verticalAlignment":"center"} -->
 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:buttons {"align":"wide","layout":{"type":"flex","justifyContent":"right"}} -->
-<div class="wp-block-buttons alignwide"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Hele agenda</a></div>
+<div class="wp-block-buttons alignwide"><!-- wp:button {"className":"own-placeholder-link"} -->
+<div class="wp-block-button own-placeholder-link"><a class="wp-block-button__link wp-element-button">Hele agenda</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:column --></div>
