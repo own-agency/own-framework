@@ -10,6 +10,10 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- After an update, each site rebuilds its URL rules once (no URLs change).
+
 ### Fixed
 
 - Patterns for vacancies, agenda or FAQ are no longer offered on a site where
