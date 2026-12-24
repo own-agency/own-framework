@@ -10,6 +10,15 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Patterns for vacancies, agenda or FAQ are no longer offered on a site where
+  that content type is switched off.
+- The form block without a form shows its message to logged-in editors only,
+  no longer to visitors.
+- A button from a pattern that has no link yet stays off the website; it is
+  still visible in the editor.
+
 ## [1.9.0] - 2026-12-23
 
 ### Added
