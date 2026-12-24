@@ -45,6 +45,12 @@ defined('ABSPATH') || exit();
 $form_id = get_field('form_id');
 $has_form = $form_id && shortcode_exists('forminator_form');
 
+// Without a usable form there is nothing for a visitor to see, not even an
+// empty coloured box. Editors keep the message, so they notice it.
+if (!$has_form && empty($is_preview) && !current_user_can('edit_posts')) {
+    return;
+}
+
 $has_background = !empty($block['backgroundColor']) || !empty($block['style']['color']['background'] ?? '');
 
 // Padding/radius (same "p-4 sm:p-6 lg:pointer-fine:p-8"/"rounded-2xl" card look as acf/
