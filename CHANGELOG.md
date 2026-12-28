@@ -10,6 +10,12 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Block settings use the same names everywhere ("Indeling", "Kleuren",
+  "Focuspunt afbeelding"). The card heading level moved to "Geavanceerd".
+  No setting was removed and nothing on the website changes.
+
 ### Fixed
 
 - "Smal" on a theme block is kept when the page is opened and saved again.
