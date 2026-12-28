@@ -1,5 +1,5 @@
 /**
- * "Layout" (height/uitlijning/breadcrumbs), "Zoekknop" (achtergrond-/
+ * "Indeling" (height/uitlijning/breadcrumbs), "Zoekknop" (achtergrond-/
  * tekstkleur + een per-hoek pixel-schuifregelaar voor de hoekafronding) and
  * "Zoekveld" (tekstkleur van het witte zoekveld) live here — the hero's OWN background/text colour still use WordPress' native
  * "Kleuren" panel (block.json's "supports.color"), so unlike acf/hero (which
@@ -141,7 +141,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

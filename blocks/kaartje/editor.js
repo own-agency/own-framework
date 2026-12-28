@@ -71,7 +71,7 @@
 				),
 				el(InspectorControls, null,
 					el(PanelColorSettings, {
-						title: 'Kleur',
+						title: 'Kleuren',
 						initialOpen: false,
 						colorSettings: [
 							{

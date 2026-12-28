@@ -1,5 +1,5 @@
 /**
- * "Layout" (uitlijning/broodkruimelpad) and "Kleuren" (broodkruimelpad/
+ * "Indeling" (uitlijning/broodkruimelpad) and "Kleuren" (broodkruimelpad/
  * titel/datum/badges — elk een eigen attribute, zie render.php's docblock
  * for why) live here. Structureel een kopie van acf/vacature-single-hero/
  * editor.js. The hero's own BACKGROUND still uses WordPress' native
@@ -65,7 +65,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

@@ -1,5 +1,5 @@
 /**
- * "Layout" (uitlijning/broodkruimelpad) and "Kleuren" (broodkruimelpad/
+ * "Indeling" (uitlijning/broodkruimelpad) and "Kleuren" (broodkruimelpad/
  * titel/omschrijving/categorie-badges/datumbadge — elk een eigen attribute,
  * zie render.php's docblock) — identieke opzet als blocks/vacature-
  * single-hero/editor.js.
@@ -63,7 +63,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

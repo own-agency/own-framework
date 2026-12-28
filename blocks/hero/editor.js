@@ -110,7 +110,7 @@
 		return el(FocalPointPicker, {
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true,
-			label: 'Uitlijning afbeelding',
+			label: 'Focuspunt afbeelding',
 			url: attrs.backgroundImage.url,
 			value: attrs.backgroundImagePosition || { x: 0.5, y: 0.5 },
 			onChange: setAttr('backgroundImagePosition'),
@@ -491,23 +491,23 @@
 
 			var paginationColorControl = mediaType === 'slider' && attrs.showPagination
 				? el(PanelColorSettings, {
-						title: 'Kleur paginatie',
-						initialOpen: true,
+						title: 'Kleuren paginatie',
+						initialOpen: false,
 						colorSettings: [
 							{
 								value: attrs.paginationColor || '',
 								onChange: function (value) {
 									props.setAttributes({ paginationColor: resolveToPresetVar(value) });
 								},
-								label: 'Actieve bolletje',
+								label: 'Actief bolletje',
 							},
 						],
 				  })
 				: null;
 
 			// Paneelvolgorde: inhoud/layout eerst, kleur altijd als laatste paneel
-			// — zelfde conventie als acf/cta ("Layout" → "Afbeelding" → "Kleur
-			// kaart") en acf/content-blok ("Layout" → "Afbeelding" → "Kleur"),
+			// — zelfde conventie als acf/cta ("Indeling" → "Afbeelding" → "Kleur
+			// kaart") en acf/content-blok ("Indeling" → "Afbeelding" → "Kleur"),
 			// zodat de kleurkeuze niet tussen twee layout-panelen in verdwaalt.
 			return el(Fragment, null,
 				el(BlockEdit, props),
@@ -543,7 +543,7 @@
 								: null
 						)
 					),
-					el(PanelBody, { title: 'Layout', initialOpen: false },
+					el(PanelBody, { title: 'Indeling', initialOpen: false },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

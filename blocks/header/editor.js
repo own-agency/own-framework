@@ -76,8 +76,8 @@
 				// separate colour to.
 				var transparentTextColorControl = props.attributes.transparentUntilScroll
 					? el(PanelColorSettings, {
-							title: 'Tekstkleur bij transparante start',
-							initialOpen: true,
+							title: 'Kleuren transparante header',
+							initialOpen: false,
 							colorSettings: [
 								{
 									value: props.attributes.transparentTextColor || '',
@@ -98,7 +98,7 @@
 				var megaMenuColorControl = props.attributes.submenuStyle === 'megamenu'
 					? el(PanelColorSettings, {
 							title: 'Kleuren uitklapmenu',
-							initialOpen: true,
+							initialOpen: false,
 							colorSettings: [
 								{
 									value: props.attributes.megaMenuBackgroundColor || '',
@@ -140,7 +140,7 @@
 						null,
 						el(
 							PanelBody,
-							{ title: 'Header-instellingen', initialOpen: true },
+							{ title: 'Indeling', initialOpen: true },
 							el(VStack, { spacing: 4 },
 								el(SelectControl, {
 									label: 'Uitlijning menu',

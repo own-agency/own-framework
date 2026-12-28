@@ -1,5 +1,5 @@
 /**
- * "Layout" (height/uitlijning/breadcrumbs) — de hero's eigen achtergrond/
+ * "Indeling" (height/uitlijning/breadcrumbs) — de hero's eigen achtergrond/
  * tekstkleur gebruiken WordPress' native "Kleuren"-paneel (block.json's
  * "supports.color"), dus daar is geen eigen paneel voor nodig. Structureel
  * een kopie van acf/agenda-hero/editor.js, minus de "Maand"/"Periode"-
@@ -60,7 +60,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

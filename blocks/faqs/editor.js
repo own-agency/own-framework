@@ -42,7 +42,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Instellingen', initialOpen: true },
+					el(PanelBody, { title: 'Inhoud', initialOpen: true },
 						el(TextControl, {
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
