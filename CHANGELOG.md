@@ -10,6 +10,15 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- "Smal" on a theme block is kept when the page is opened and saved again.
+  Before, the block turned back to "Normaal". Pages where this already
+  happened are not changed; set "Smal" again there.
+- "Smal" on blocks like Latest posts in a post, agenda moment or story is now
+  saved. These blocks now show as "Normaal" in that editor, as they already
+  did on the website.
+
 ## [1.9.1] - 2026-12-24
 
 ### Added

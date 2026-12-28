@@ -208,7 +208,12 @@ on the site (core included) via `inc/functions/default-block-align.php`'s
 `register_block_type_args` filter. That filter has to unconditionally
 overwrite `default`, not just inject it when the attribute is missing — this
 theme's own blocks already declare `align` explicitly, so "only inject if
-absent" would silently skip exactly the blocks meant to change. The toolbar's
+absent" would silently skip exactly the blocks meant to change. SCF's editor
+script deletes empty-string attributes on mount, so the same file sets
+`align => ''` in every theme block's settings (`block_type_metadata_settings`,
+priority 98) to have SCF restore "Smal"; dynamic core blocks keep `wide` as
+editor default in every post type, or "Smal" would equal it and not be saved.
+The toolbar's
 own labels ("None"/"Wide width"/"Full width") and the Styles→Layout panel's
 matching field labels are relabelled to "Smal"/"Normaal"/"Breed" via
 `inc/functions/enqueue-scripts-styles.php`'s
