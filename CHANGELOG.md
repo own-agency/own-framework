@@ -10,6 +10,12 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Call to action without an image: the text now uses the full width of the
+  card, so centring and right-aligning work. Long lines of text on such a
+  block wrap later than before.
+
 ## [1.9.3] - 2026-12-28
 
 ### Changed
