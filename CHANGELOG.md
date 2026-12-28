@@ -10,6 +10,8 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-28
+
 ### Changed
 
 - Block settings use the same names everywhere ("Indeling", "Kleuren",
@@ -18,6 +20,15 @@ release workflow uses that section as the release notes.
 
 ### Fixed
 
+- Blocks saved without the "Normaal" width class (core patterns, plugin
+  patterns such as the Instagram feed's, content from before "Normaal"
+  became the default, imports, and several of this theme's own templates and
+  patterns) no longer break when the page is opened in the editor. Before,
+  such a block was marked invalid; a group then lost its contents (heading,
+  buttons) as soon as the page was saved. The editor now reads the width
+  from the saved block itself. New blocks still start at "Normaal" (in
+  posts, agenda items and stories at "Smal"). After this, re-saving such a
+  page stores the width explicitly (`"align":""`) — the page looks the same.
 - "Smal" on a theme block is kept when the page is opened and saved again.
   Before, the block turned back to "Normaal". Pages where this already
   happened are not changed; set "Smal" again there.
@@ -302,16 +313,6 @@ release workflow uses that section as the release notes.
 
 ### Fixed
 
-- Blocks saved without the "Normaal" width class (core patterns, plugin
-  patterns such as the Instagram feed's, content from before "Normaal"
-  became the default, imports, and several of this theme's own templates and
-  patterns) no longer break when the page is opened in the editor. Before,
-  such a block was marked invalid; a group then lost its contents (heading,
-  buttons) as soon as the page was saved. The editor now reads the width
-  from the saved block itself. New blocks still start at "Normaal" (in
-  posts, agenda items and stories at "Smal"). After this, re-saving such a
-  page stores the width explicitly (`"align":""`) — the page looks the same.
-
 - A development copy (a git checkout of the theme) no longer checks for
   updates, so WordPress can't offer an update there that would replace the
   folder and wipe `.git` and uncommitted work. Live sites, installed from
@@ -479,7 +480,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/own-agency/own-framework/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/own-agency/own-framework/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/own-agency/own-framework/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/own-agency/own-framework/compare/v1.8.1...v1.8.2
