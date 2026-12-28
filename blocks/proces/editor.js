@@ -4,12 +4,12 @@
  * stappen zelf staan NIET hier: dat is InnerBlocks (acf/proces-stap), dus
  * geen herhaalveld-UI zoals feitjes-slider's "facts"-array nodig.
  *
- * "Kleur stappen" is een eigen PanelColorSettings i.p.v. het native
+ * "Kleuren" is een eigen PanelColorSettings i.p.v. het native
  * "Kleuren"-paneel: dat kleurt via get_block_wrapper_attributes() altijd de
  * hele sectie, terwijl deze drie kleuren specifiek het rondje/nummer/lijn van
  * elke stap raken — een sub-element (binnen een ANDER, genest block) dat de
  * wrapper niet bereikt. Zelfde patroon als acf/feitjes-slider's
- * "Kleur feitjes"-paneel.
+ * "Kleuren feitjes"-paneel.
  *
  * Plain wp.element.createElement (geen JSX) zodat dit zonder Vite/babel-
  * build-stap werkt, zelfde aanpak als de andere blocks in deze theme.
@@ -72,8 +72,8 @@
 				),
 				el(InspectorControls, null,
 					el(PanelColorSettings, {
-						title: 'Kleur stappen',
-						initialOpen: true,
+						title: 'Kleuren',
+						initialOpen: false,
 						colorSettings: [
 							{
 								value: attrs.stepColor || '',

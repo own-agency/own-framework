@@ -1,5 +1,5 @@
 /**
- * "Instellingen" (bron/aantal/weergave/paginatie) en "Kleuren" (accentkleur
+ * "Inhoud" (bron/aantal/weergave/paginatie) en "Kleuren" (accentkleur
  * voor de categorie-badges, datumbadge-kleur, linkkleur, en — alleen bij
  * "Slider" — navigatiekleur en paginatiekleur) — de handmatige moment-
  * selectie zelf zit NIET hier: dat is een echt ACF-veld (Relationship,
@@ -12,8 +12,8 @@
  * momenten" alleen bij "Bron" op "Eerstvolgende" (bij "Handmatig gekozen"
  * bepaalt het ACF-veld zelf hoeveel er zijn), "Doorlopen tot de schermrand"/
  * "Paginatie-bolletjes tonen"/
- * "Navigatiekleur"/"Paginatiekleur" alleen bij "Weergave" op "Slider" (een
- * raster heeft geen knoppen/bolletjes) en "Paginatiekleur" daarbinnen ook
+ * "Vorige/volgende-knoppen"/"Actief bolletje" alleen bij "Weergave" op "Slider" (een
+ * raster heeft geen knoppen/bolletjes) en "Actief bolletje" daarbinnen ook
  * pas als "Paginatie-bolletjes tonen" zelf aanstaat.
  *
  * Plain wp.element.createElement (no JSX), same reason as every other
@@ -96,14 +96,14 @@
 				colorSettings.push({
 					value: attrs.navColor || '',
 					onChange: setColorAttr('navColor'),
-					label: 'Navigatiekleur (pijlen)',
+					label: 'Vorige/volgende-knoppen',
 				});
 
 				if (attrs.showPagination) {
 					colorSettings.push({
 						value: attrs.paginationColor || '',
 						onChange: setColorAttr('paginationColor'),
-						label: 'Paginatiekleur (bolletjes)',
+						label: 'Actief bolletje',
 					});
 				}
 			}
@@ -111,7 +111,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Instellingen', initialOpen: true },
+					el(PanelBody, { title: 'Inhoud', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,
@@ -169,7 +169,7 @@
 							el(SelectControl, {
 								__next40pxDefaultSize: true,
 								__nextHasNoMarginBottom: true,
-								label: 'Kop-niveau titel kaart',
+								label: 'Kopniveau van de kaarttitel',
 								help: 'Standaard H3, ondergeschikt aan de H2 van de titel hierboven — pas dit alleen aan als de pagina-structuur elders om een ander niveau vraagt.',
 								value: String(attrs.cardTitleLevel || 3),
 								options: [

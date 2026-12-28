@@ -73,15 +73,15 @@
 
 			var paginationColorControl = !isThumbs && attrs.showPagination
 				? el(PanelColorSettings, {
-						title: 'Kleur paginatie',
-						initialOpen: true,
+						title: 'Kleuren paginatie',
+						initialOpen: false,
 						colorSettings: [
 							{
 								value: attrs.paginationColor || '',
 								onChange: function (value) {
 									props.setAttributes({ paginationColor: resolveToPresetVar(value) });
 								},
-								label: 'Actieve bolletje',
+								label: 'Actief bolletje',
 							},
 						],
 				  })
@@ -200,15 +200,15 @@
 				),
 				el(InspectorControls, null,
 					el(PanelColorSettings, {
-						title: 'Kleur navigatieknoppen',
-						initialOpen: true,
+						title: 'Kleuren navigatieknoppen',
+						initialOpen: false,
 						colorSettings: [
 							{
 								value: attrs.navColor || '',
 								onChange: function (value) {
 									props.setAttributes({ navColor: resolveToPresetVar(value) });
 								},
-								label: 'Vorige / volgende knoppen',
+								label: 'Vorige/volgende-knoppen',
 							},
 						],
 					}),

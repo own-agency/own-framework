@@ -103,7 +103,7 @@
 		return el(FocalPointPicker, {
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true,
-			label: 'Uitlijning afbeelding',
+			label: 'Focuspunt afbeelding',
 			url: attrs.fallbackImage.url,
 			value: attrs.fallbackImagePosition || { x: 0.5, y: 0.5 },
 			onChange: function (value) {
@@ -123,11 +123,11 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Instellingen', initialOpen: true },
+					el(PanelBody, { title: 'Resultaten', initialOpen: true },
 						el(RangeControl, {
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
-							label: 'Aantal per pagina',
+							label: 'Verhalen per pagina',
 							min: 3,
 							max: 24,
 							value: attrs.perPage || 12,

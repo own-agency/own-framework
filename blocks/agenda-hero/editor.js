@@ -1,10 +1,10 @@
 /**
- * "Layout" (height/uitlijning/breadcrumbs) — the hero's own background/text
+ * "Indeling" (height/uitlijning/breadcrumbs) — the hero's own background/text
  * colour use WordPress' native "Kleuren" panel (block.json's "supports.
  * color"), so unlike acf/agenda (whose badges/checkboxes/kaarten are
  * sub-elements the native panel can't reach — CLAUDE.md Traps #7) there's no
  * custom colour panel needed for THOSE here; a single colourable zone is
- * fully covered by the native control. Same "Layout" panel shape as acf/
+ * fully covered by the native control. Same "Indeling" panel shape as acf/
  * vacature-hero's own editor.js, minus its "Zoekknop" panel (this hero has
  * no search field).
  *
@@ -67,7 +67,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

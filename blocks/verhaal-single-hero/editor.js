@@ -1,5 +1,5 @@
 /**
- * "Layout" (uitlijning/broodkruimelpad) en "Kleuren" (broodkruimelpad/
+ * "Indeling" (uitlijning/broodkruimelpad) en "Kleuren" (broodkruimelpad/
  * titel/datum/uittreksel/badges/quote — elk een eigen attribute, zie
  * render.php's docblock for why) — structureel een kopie van acf/vacature-single-hero/
  * acf/news-single-hero's eigen editor.js. De hero's eigen BACKGROUND blijft
@@ -70,7 +70,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,
@@ -116,7 +116,7 @@
 							{
 								value: attrs.descriptionColor || '',
 								onChange: setColorAttr('descriptionColor'),
-								label: 'Uittreksel',
+								label: 'Samenvatting',
 							},
 							{
 								value: attrs.badgeAccentColor || '',

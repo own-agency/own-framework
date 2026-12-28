@@ -4,9 +4,9 @@
  * block.json) — kop/tekst/knoppen zijn InnerBlocks (render.php's letterlijke
  * "<InnerBlocks />"-string), die krijgen hun tekstkleur al per element via
  * hun eigen native kleurkeuze (of via de section's eigen native tekstkleur,
- * die gewoon doorcascadeert) — geen apart "Kleur kaart"-veld daarvoor nodig.
+ * die gewoon doorcascadeert) — geen apart "Kleuren kaart"-veld daarvoor nodig.
  *
- * Eigen "Kleur kaart"-paneel (PanelColorSettings) voor alléén de achtergrond,
+ * Eigen "Kleuren kaart"-paneel (PanelColorSettings) voor alléén de achtergrond,
  * naast (niet in plaats van) het native "Kleuren"-paneel: dat native paneel
  * kleurt via render.php's get_block_wrapper_attributes() de VOLLE <section>
  * (WordPress' eigen color-support voegt dat daar automatisch aan toe), maar
@@ -108,7 +108,7 @@
 		return el(FocalPointPicker, {
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true,
-			label: 'Uitlijning afbeelding',
+			label: 'Focuspunt afbeelding',
 			url: attrs.image.url,
 			value: attrs.imageFocalPoint || { x: 0.5, y: 0.5 },
 			onChange: setAttr('imageFocalPoint'),
@@ -136,7 +136,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(ToggleControl, {
 							__nextHasNoMarginBottom: true,
 							label: 'Achtergrond over volle breedte',
@@ -186,7 +186,7 @@
 										__next40pxDefaultSize: true,
 										__nextHasNoMarginBottom: true,
 										label: 'Overlay-donkerheid',
-										help: 'Kleur van de overlay komt van de "Achtergrond" hieronder (paneel "Kleur kaart"). Heeft geen effect zolang er geen afbeelding gekozen is.',
+										help: 'Kleur van de overlay komt van de "Achtergrond" hieronder (paneel "Kleuren kaart"). Heeft geen effect zolang er geen afbeelding gekozen is.',
 										value: typeof attrs.overlayOpacity === 'number' ? attrs.overlayOpacity : 40,
 										onChange: setAttr('overlayOpacity'),
 										min: 0,
@@ -197,7 +197,7 @@
 				),
 				el(InspectorControls, null,
 					el(PanelColorSettings, {
-						title: 'Kleur kaart',
+						title: 'Kleuren kaart',
 						initialOpen: false,
 						colorSettings: [
 							{

@@ -144,7 +144,7 @@
 						)
 					),
 					attrs.variant === 'aangepast' && el(PanelColorSettings, {
-						title: 'Kleur',
+						title: 'Kleuren aangepaste melding',
 						colorSettings: [
 							colorSetting('Basiskleur (icoon; achtergrond en tekst worden afgeleid)', 'customColor'),
 						],

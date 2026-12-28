@@ -110,7 +110,7 @@
 		return el(FocalPointPicker, {
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true,
-			label: 'Uitlijning afbeelding',
+			label: 'Focuspunt afbeelding',
 			url: attrs.image.url,
 			value: attrs.imageFocalPoint || { x: 0.5, y: 0.5 },
 			onChange: setAttr('imageFocalPoint'),
@@ -138,7 +138,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(SelectControl, {
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
@@ -202,7 +202,7 @@
 				),
 				el(InspectorControls, null,
 					el(PanelColorSettings, {
-						title: 'Kleur',
+						title: 'Kleuren',
 						initialOpen: false,
 						colorSettings: [
 							{

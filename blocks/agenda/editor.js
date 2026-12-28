@@ -64,10 +64,10 @@
 				: [
 					['accentColor', 'Accentkleur (badges, filters, paginering)'],
 					['dateBadgeColor', 'Datumbadge (los van de accentkleur, leeg = zelfde kleur)'],
-					['cardTitleColor', 'Agenda-kaart: titelkleur'],
-					['cardTextColor', 'Agenda-kaart: tekstkleur'],
-					['cardBackgroundColor', 'Agenda-kaart: achtergrondkleur'],
-					['cardLinkColor', 'Agenda-kaart: linkkleur (los van de badges)'],
+					['cardTitleColor', 'Kaart: titel'],
+					['cardTextColor', 'Kaart: tekst'],
+					['cardBackgroundColor', 'Kaart: achtergrond'],
+					['cardLinkColor', 'Kaart: link (los van de badges)'],
 				];
 
 			return el(Fragment, null,
@@ -93,7 +93,7 @@
 					)
 				),
 				!isCalendar && el(InspectorControls, null,
-					el(PanelBody, { title: 'Resultaten per pagina', initialOpen: true },
+					el(PanelBody, { title: 'Resultaten', initialOpen: true },
 						el(RangeControl, {
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
