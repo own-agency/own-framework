@@ -124,6 +124,7 @@
 			var attrs = props.attributes;
 			var imageLayout = attrs.imageLayout || 'side';
 			var isSideLayout = imageLayout === 'side';
+			var hasImage = !!(attrs.image && attrs.image.url);
 
 			function setAttr(name) {
 				return function (value) {
@@ -156,12 +157,15 @@
 								'Afbeelding wijzigen'
 							),
 							imageFocalPointPicker(attrs, setAttr),
-							el(SelectControl, {
+							// Zonder afbeelding valt er niets te plaatsen: de keuzes
+							// hieronder tonen leek een afbeelding te verplichten.
+							!hasImage && el('p', { style: { margin: 0 } }, 'Een afbeelding is niet verplicht. Zonder afbeelding toont het blok alleen de inhoud.'),
+							hasImage && el(SelectControl, {
 								__next40pxDefaultSize: true,
 								__nextHasNoMarginBottom: true,
 								label: 'Weergave',
 								help: isSideLayout
-									? 'Toont de afbeelding naast de inhoud — optioneel, zonder gekozen afbeelding blijft dit gewoon een kleurvak.'
+									? 'Toont de afbeelding naast de inhoud.'
 									: 'Gebruikt de afbeelding als achtergrond van de kaart, met een kleurtint erover.',
 								value: imageLayout,
 								options: [
@@ -170,7 +174,7 @@
 								],
 								onChange: setAttr('imageLayout'),
 							}),
-							isSideLayout
+							hasImage && (isSideLayout
 								? el(SelectControl, {
 										__next40pxDefaultSize: true,
 										__nextHasNoMarginBottom: true,
@@ -186,12 +190,12 @@
 										__next40pxDefaultSize: true,
 										__nextHasNoMarginBottom: true,
 										label: 'Overlay-donkerheid',
-										help: 'Kleur van de overlay komt van de "Achtergrond" hieronder (paneel "Kleuren kaart"). Heeft geen effect zolang er geen afbeelding gekozen is.',
+										help: 'Kleur van de overlay komt van de "Achtergrond" hieronder (paneel "Kleuren kaart").',
 										value: typeof attrs.overlayOpacity === 'number' ? attrs.overlayOpacity : 40,
 										onChange: setAttr('overlayOpacity'),
 										min: 0,
 										max: 100,
-								  })
+								  }))
 						)
 					)
 				),

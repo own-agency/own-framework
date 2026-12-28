@@ -10,6 +10,11 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Call to action: the image settings only show once an image is chosen, so it
+  is clear the image is optional. Nothing on the website changes.
+
 ## [1.9.2] - 2026-12-28
 
 ### Changed
