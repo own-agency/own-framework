@@ -23,6 +23,10 @@ release workflow uses that section as the release notes.
 - Filtering the agenda uses far fewer database queries.
 - With a child theme active, the theme's post types, taxonomies, options
   pages and fields are loaded again.
+- Live search: very long search terms are shortened, and a malformed request
+  no longer causes a server error.
+- On a network, the footer top bar only looks up the other sites when it
+  shows the site switcher.
 
 ## [1.9.1] - 2026-12-24
 
