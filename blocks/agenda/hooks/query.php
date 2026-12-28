@@ -694,6 +694,9 @@ function ownframework_agenda_month_counts(string $search, array $tax_terms, stri
     $counts = [];
 
     foreach (array_keys(ownframework_agenda_get_month_options()) as $month) {
+        // PHP maakt van de sleutels "10"–"12" integers; de meta-query
+        // accepteert alleen strings en liet het maandfilter dan weg.
+        $month = (string) $month;
         $args = [
             'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
             'post_status' => 'publish',
