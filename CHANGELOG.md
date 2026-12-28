@@ -10,6 +10,14 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-28
+
+### Fixed
+
+- Call to action without an image: the text now uses the full width of the
+  card, so centring and right-aligning work. Long lines of text on such a
+  block wrap later than before.
+
 ## [1.9.3] - 2026-12-28
 
 ### Changed
@@ -487,7 +495,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.3...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.4...HEAD
+[1.9.4]: https://github.com/own-agency/own-framework/compare/v1.9.3...v1.9.4
 [1.9.3]: https://github.com/own-agency/own-framework/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/own-agency/own-framework/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/own-agency/own-framework/compare/v1.9.0...v1.9.1

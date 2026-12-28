@@ -246,7 +246,8 @@ $cta_inner_blocks = '<InnerBlocks template=\'[["core/heading",{"level":2,"placeh
             </div>
         <?php else : ?>
             <div class="p-4 sm:p-6 lg:pointer-fine:p-8 z-10 relative">
-                <div class="max-w-2xl">
+                <?php // Alleen op een foto een smalle kolom; zonder afbeelding de hele kaart, zodat centreren en rechts uitlijnen werken. ?>
+                <div class="<?= $has_media_background ? 'max-w-2xl' : 'w-full'; ?>">
                     <div class="<?= trim('prose ' . ($has_media_background ? 'prose-invert ' : '') . 'max-w-none'); ?>">
                         <?= $cta_inner_blocks; ?>
                     </div>
