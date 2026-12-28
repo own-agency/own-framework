@@ -18,6 +18,9 @@ release workflow uses that section as the release notes.
 - "Smal" on blocks like Latest posts in a post, agenda moment or story is now
   saved. These blocks now show as "Normaal" in that editor, as they already
   did on the website.
+- The agenda's month filter showed the total count for October, November and
+  December.
+- Filtering the agenda uses far fewer database queries.
 
 ## [1.9.1] - 2026-12-24
 
