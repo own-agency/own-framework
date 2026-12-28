@@ -10,6 +10,8 @@ release workflow uses that section as the release notes.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-28
+
 ### Changed
 
 - Call to action: the image settings only show once an image is chosen, so it
@@ -485,7 +487,8 @@ release workflow uses that section as the release notes.
 - Sticky columns kept sticking on phones once columns are stacked (below
   782px), sliding over the content beneath them.
 
-[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/own-agency/own-framework/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/own-agency/own-framework/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/own-agency/own-framework/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/own-agency/own-framework/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/own-agency/own-framework/compare/v1.8.2...v1.9.0
