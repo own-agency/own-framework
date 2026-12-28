@@ -21,6 +21,8 @@ release workflow uses that section as the release notes.
 - The agenda's month filter showed the total count for October, November and
   December.
 - Filtering the agenda uses far fewer database queries.
+- With a child theme active, the theme's post types, taxonomies, options
+  pages and fields are loaded again.
 
 ## [1.9.1] - 2026-12-24
 
