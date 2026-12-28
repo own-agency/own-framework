@@ -61,9 +61,9 @@ $count = max(1, (int) ($block['count'] ?? 3));
 $layout = ($block['layout'] ?? 'grid') === 'slider' ? 'slider' : 'grid';
 $accent = $block['accentColor'] ?? '';
 $card_link_color = $block['cardLinkColor'] ?? '';
-$nav_color = $block['navColor'] ?: 'var(--wp--preset--color--primary)';
+$nav_color = ($block['navColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 $show_pagination = !empty($block['showPagination']);
-$pagination_color = $block['paginationColor'] ?: 'var(--wp--preset--color--primary)';
+$pagination_color = ($block['paginationColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 
 // parts/card.php's eigen $args['title_level'] — H3 default (blocks/vacatures/
 // parts/card.php's docblock), ondergeschikt aan patterns/vacatures-uitgelicht-

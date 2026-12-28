@@ -38,7 +38,7 @@ defined('ABSPATH') || exit();
  */
 function ownframework_forminator_color_settings_css(): string
 {
-    $colors = get_field('field_own_forminator_colors', 'option') ?: [];
+    $colors = ownframework_get_field('field_own_forminator_colors', 'option') ?: [];
 
     $map = [
         'forminator_active_color' => '--forminator-primary',

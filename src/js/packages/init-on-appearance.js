@@ -23,6 +23,8 @@ export function initOnAppearance(selector, init) {
 
   scan(document);
 
+  // documentElement, niet body: in de editor-iframe draait dit script vóórdat
+  // er een body is, en observe(null) gooit dan een TypeError.
   new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
@@ -31,5 +33,5 @@ export function initOnAppearance(selector, init) {
         scan(node);
       }
     }
-  }).observe(document.body, { childList: true, subtree: true });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 }

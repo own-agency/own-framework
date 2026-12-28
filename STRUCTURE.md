@@ -8,7 +8,7 @@ holds a growing set of custom blocks (`hero`, `cta`, `content-blok`,
 `vacatures`, `vacature-single-hero`, `vacature-apply`,
 `vacatures-uitgelicht`, `faqs`, `zijbalk-navigatie`,
 `header*`, `footer*`, `agenda-hero`, `agenda`, `agenda-single-hero`,
-`agenda-aanmelden`, `agenda-uitgelicht`)
+`agenda-share`, `agenda-uitgelicht`)
 that double as the reference implementations for the
 conventions below. `template-parts/components/empty-state.php` is the first
 shared part (nine blocks use it, see CLAUDE.md "Empty states").
@@ -78,7 +78,7 @@ own-framework/
 │                             zijbalk-navigatie, header/header-topbar,
 │                             footer/footer-bottom/footer-contact/
 │                             footer-cta/footer-menu, agenda-hero, agenda,
-│                             agenda-single-hero, agenda-aanmelden,
+│                             agenda-single-hero, agenda-share,
 │                             agenda-uitgelicht, verhaal-hero, verhalen,
 │                             verhaal-single-hero, verhaal-share,
 │                             verhalen-uitgelicht.
@@ -92,7 +92,7 @@ own-framework/
 │   ├── shapes/             (get_template_part()), since templates/*.html can't
 │   └── layout/             call PHP at all. Currently empty either way.
 │
-├── patterns/                WordPress block patterns ONLY. Currently empty.
+├── patterns/                WordPress block patterns ONLY: sections and pagina-*.
 │
 ├── inc/
 │   ├── functions/          Theme-wide features and helpers. Autoloaded.
@@ -121,6 +121,10 @@ registers its own REST route and JS store independently of
 (Netwerkbeheer → Ontwikkelaar) plus per-site switching off of CPTs. See
 `CLAUDE.md`'s "Developer settings" section.
 
+`agenda-sync/` is one too: importing a school calendar (.ics) into the
+`agenda` CPT, by upload or from a calendar link every hour. Off per site
+until switched on on the developer page. See `CLAUDE.md`'s "Agenda" section.
+
 ---
 
 ## Block folder: four slots, four meanings
@@ -146,8 +150,10 @@ Custom block categories are registered in `functions.php`'s
 see `CLAUDE.md`'s "Vacancies" section) and `own-framework-agenda` (the five
 `agenda`-related blocks, see `CLAUDE.md`'s "Agenda" section) — pick whichever
 actually describes a new block in its `block.json`. WordPress' own bundled/wordpress.org patterns are disabled
-(`inc/functions/block-patterns.php`), so the Patterns tab starts empty too,
-ready for your own.
+(`inc/functions/block-patterns.php`), so the Patterns tab only shows the
+theme's own from `patterns/`. The `pagina-*` patterns are full-page starting
+points made of `core/pattern` references to the section patterns. Coloured
+sections use `primary` with `base` text, so `primary` needs to be a dark colour.
 
 ---
 
@@ -166,6 +172,7 @@ $ownframework_autoload = [
     "/live-search/load.php",
     "/notifications/load.php",
     "/developer/load.php",
+    "/agenda-sync/load.php",
 ];
 ```
 
@@ -204,11 +211,11 @@ have no `block.json` you can edit, so these use the
 **A brand colour** — added once, in `theme.json`'s `settings.color.palette`, or
 directly by a client via the Site Editor's Ontwerp → Kleuren panel (which
 edits the same data, stored per-site in the `wp_global_styles` post type).
-Not hand-rolled per block. Both `ownframework_get_scf_colors()`
-(`inc/scf/color-selector.php`, the `theme_color_selector` ACF field type's
-swatches) and `ownframework_get_theme_json_colors()`
-(`inc/scf/custom-color-palette.php`, the TinyMCE colour picker) read the same
-resolved palette via `wp_get_global_settings(['color', 'palette'])` — the same
+Not hand-rolled per block. The `own_color_palette` ACF field type
+(`inc/scf/color-palette.php`, the swatches) and the TinyMCE colour picker both
+read the palette via `ownframework_get_theme_json_colors()`
+(`inc/scf/custom-color-palette.php`), which resolves it with
+`wp_get_global_settings(['color', 'palette'])` — the same
 source Gutenberg's own colour pickers use, which includes whatever a client
 sets via Ontwerp. A colour added there shows up in all of these
 automatically; there's nothing else to wire up.

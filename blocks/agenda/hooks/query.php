@@ -136,21 +136,22 @@ function ownframework_agenda_get_month_options(): array
  * @param array<string, mixed> $params e.g. $_GET or a REST request's params.
  * @return array{search: string, orderby: string, order: string, periode: string, month: list<string>, tax_terms: array<string, list<string>>}
  */
-function ownframework_agenda_parse_params(array $params): array
+function ownframework_agenda_parse_params(array $params, ?array $month_options = null): array
 {
     $search = isset($params['search']) && !is_array($params['search'])
         ? sanitize_text_field((string) $params['search'])
         : '';
 
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
+    // Query-string values can be arrays (?orderby[]=x); only a string is a choice.
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
     // "date" here always means agenda_sort_start (see ownframework_agenda_new_query()) —
     // chronological, not "nieuwste eerst", since this is a calendar of upcoming
     // moments, not a news feed. Default ASC, opposite of vacatures' DESC default.
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'DESC' ? 'DESC' : 'ASC';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'DESC' ? 'DESC' : 'ASC';
 
     $periode_options = ownframework_agenda_get_periode_options();
-    $periode = isset($params['periode']) && array_key_exists($params['periode'], $periode_options)
+    $periode = is_string($params['periode'] ?? null) && array_key_exists($params['periode'], $periode_options)
         ? $params['periode']
         : 'aankomend';
 
@@ -164,7 +165,7 @@ function ownframework_agenda_parse_params(array $params): array
     // regex — an old bookmarked/shared URL for a month with no moments left
     // in it anymore silently drops that one value instead of producing an
     // empty-looking, permanently-stuck result.
-    $month_options = ownframework_agenda_get_month_options();
+    $month_options = ($month_options ?? ownframework_agenda_get_month_options());
     $month_raw = isset($params['month']) ? (array) $params['month'] : [];
     $month = array_values(array_filter(array_map(
         fn ($value): string => array_key_exists((string) $value, $month_options) ? (string) $value : '',
@@ -308,9 +309,9 @@ function ownframework_agenda_build_meta_query(string $periode, array $months): a
  * Standalone query — used by the editor preview and the REST endpoint, i.e.
  * whenever the block isn't riding WordPress' own main query.
  */
-function ownframework_agenda_new_query(array $params, int $paged, int $per_page): WP_Query
+function ownframework_agenda_new_query(array $params, int $paged, int $per_page, ?array $month_options = null): WP_Query
 {
-    $parsed = ownframework_agenda_parse_params($params);
+    $parsed = ownframework_agenda_parse_params($params, $month_options);
 
     $args = [
         'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
@@ -393,6 +394,16 @@ function ownframework_agenda_find_block_attr(array $blocks, string $block_name, 
  */
 add_action('pre_get_posts', function (WP_Query $query) {
     if (is_admin() || !$query->is_main_query() || !is_post_type_archive(OWNFRAMEWORK_AGENDA_POST_TYPE)) {
+        return;
+    }
+
+    // Calendar style renders from its own month query (hooks/calendar.php);
+    // the main query only has to resolve the archive. Page 1 so a stray
+    // ?paged= can't turn the archive into a 404.
+    if (ownframework_agenda_get_configured_display_style() === 'calendar') {
+        $query->set('posts_per_page', 1);
+        $query->set('paged', 1);
+        $query->set('no_found_rows', true);
         return;
     }
 
@@ -620,6 +631,58 @@ function ownframework_agenda_facet_counts(string $search, array $tax_terms, stri
 }
 
 /**
+ * IDs matching search + categories + the given meta_query, plus their values
+ * for one meta key. Two queries, however many options are counted from it.
+ *
+ * @param array<string, list<string>> $tax_terms
+ * @return array{ids: list<int>, values: array<int, list<string>>}
+ */
+function ownframework_agenda_count_rows(string $search, array $tax_terms, array $meta_query, string $meta_key): array
+{
+    global $wpdb;
+
+    $args = [
+        'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
+        'post_status' => 'publish',
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'no_found_rows' => true,
+    ];
+
+    if ($search !== '') {
+        $args['s'] = $search;
+    }
+    $tax_query = ownframework_agenda_build_tax_query($tax_terms);
+    if (!empty($tax_query)) {
+        $args['tax_query'] = $tax_query;
+    }
+    if (!empty($meta_query)) {
+        $args['meta_query'] = $meta_query;
+    }
+
+    // Een WP_Query, zodat plugins die queries filteren (zoeken, taal) meetellen.
+    $query = new WP_Query($args);
+    $ids = array_map('intval', $query->posts);
+    wp_reset_postdata();
+
+    $values = [];
+
+    if (!empty($ids)) {
+        $id_list = implode(',', $ids);
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$id_list}) AND meta_key = %s",
+            $meta_key
+        ));
+
+        foreach ($rows as $row) {
+            $values[(int) $row->post_id][] = (string) $row->meta_value;
+        }
+    }
+
+    return ['ids' => $ids, 'values' => $values];
+}
+
+/**
  * Counts for the three "periode" options themselves — each candidate periode
  * is counted together with the currently active "month" selection (a
  * periode count should reflect the month(s) you're currently looking at,
@@ -632,35 +695,19 @@ function ownframework_agenda_facet_counts(string $search, array $tax_terms, stri
  */
 function ownframework_agenda_periode_counts(string $search, array $tax_terms, array $months): array
 {
-    $tax_query = ownframework_agenda_build_tax_query($tax_terms);
-    $counts = [];
+    $rows = ownframework_agenda_count_rows($search, $tax_terms, ownframework_agenda_build_month_meta_query($months), 'agenda_sort_end');
+    $today = current_time('Ymd');
+    $upcoming = 0;
+    $past = 0;
 
-    foreach (array_keys(ownframework_agenda_get_periode_options()) as $periode) {
-        $args = [
-            'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
-            'post_status' => 'publish',
-            'posts_per_page' => 1,
-            'fields' => 'ids',
-        ];
-
-        if ($search !== '') {
-            $args['s'] = $search;
-        }
-        if (!empty($tax_query)) {
-            $args['tax_query'] = $tax_query;
-        }
-
-        $meta_query = ownframework_agenda_build_meta_query($periode, $months);
-        if (!empty($meta_query)) {
-            $args['meta_query'] = $meta_query;
-        }
-
-        $query = new WP_Query($args);
-        $counts[$periode] = (int) $query->found_posts;
-        wp_reset_postdata();
+    // Zelfde regels als ownframework_agenda_build_periode_meta_query().
+    foreach ($rows['ids'] as $id) {
+        $ends = $rows['values'][$id] ?? [];
+        $upcoming += (int) (array_filter($ends, fn (string $end): bool => strcmp($end, $today) >= 0) !== []);
+        $past += (int) (array_filter($ends, fn (string $end): bool => strcmp($end, $today) < 0) !== []);
     }
 
-    return $counts;
+    return ['aankomend' => $upcoming, 'afgelopen' => $past, 'alle' => count($rows['ids'])];
 }
 
 /**
@@ -677,34 +724,20 @@ function ownframework_agenda_periode_counts(string $search, array $tax_terms, ar
  * @param array<string, list<string>> $tax_terms
  * @return array<string, int>
  */
-function ownframework_agenda_month_counts(string $search, array $tax_terms, string $periode): array
+function ownframework_agenda_month_counts(string $search, array $tax_terms, string $periode, ?array $month_options = null): array
 {
-    $tax_query = ownframework_agenda_build_tax_query($tax_terms);
+    $rows = ownframework_agenda_count_rows($search, $tax_terms, ownframework_agenda_build_periode_meta_query($periode), 'agenda_sort_start');
     $counts = [];
 
-    foreach (array_keys(ownframework_agenda_get_month_options()) as $month) {
-        $args = [
-            'post_type' => OWNFRAMEWORK_AGENDA_POST_TYPE,
-            'post_status' => 'publish',
-            'posts_per_page' => 1,
-            'fields' => 'ids',
-        ];
+    foreach (array_keys($month_options ?? ownframework_agenda_get_month_options()) as $month) {
+        // Zelfde patroon als ownframework_agenda_build_month_meta_query().
+        // De cast is nodig: PHP maakt van de sleutels "10"–"12" integers.
+        $pattern = '/^[0-9]{4}' . (string) $month . '[0-9]{2}$/D';
+        $counts[$month] = 0;
 
-        if ($search !== '') {
-            $args['s'] = $search;
+        foreach ($rows['ids'] as $id) {
+            $counts[$month] += (int) (preg_grep($pattern, $rows['values'][$id] ?? []) !== []);
         }
-        if (!empty($tax_query)) {
-            $args['tax_query'] = $tax_query;
-        }
-
-        $meta_query = ownframework_agenda_build_meta_query($periode, [$month]);
-        if (!empty($meta_query)) {
-            $args['meta_query'] = $meta_query;
-        }
-
-        $query = new WP_Query($args);
-        $counts[$month] = (int) $query->found_posts;
-        wp_reset_postdata();
     }
 
     return $counts;
@@ -714,7 +747,7 @@ add_action('rest_api_init', function () {
     register_rest_route('own-agenda/v1', '/filter', [
         'methods' => WP_REST_Server::READABLE,
         'callback' => 'ownframework_agenda_rest_filter',
-        'permission_callback' => '__return_true',
+        'permission_callback' => 'ownframework_agenda_rest_available',
         'args' => [
             'search' => ['type' => 'string'],
             'orderby' => ['type' => 'string'],
@@ -727,14 +760,32 @@ add_action('rest_api_init', function () {
     ]);
 });
 
+/**
+ * permission_callback of the agenda's public REST routes: a 404 once the
+ * developer page switched the agenda off for this site, like its archive.
+ */
+function ownframework_agenda_rest_available(): bool|WP_Error
+{
+    if (function_exists('ownframework_post_type_disabled') && ownframework_post_type_disabled(OWNFRAMEWORK_AGENDA_POST_TYPE)) {
+        return new WP_Error('rest_no_route', __('Geen route gevonden die overeenkomt met de URL en aanvraagmethode.', 'own-framework'), ['status' => 404]);
+    }
+
+    return true;
+}
+
 function ownframework_agenda_rest_filter(WP_REST_Request $request): WP_REST_Response
 {
     $params = $request->get_params();
     $paged = max(1, (int) $request->get_param('paged'));
-    $per_page = (int) $request->get_param('per_page') ?: 10;
+    // Public route: cap the page size so one request can't render every post.
+    // Never below the site's own "Aantal", which has no upper limit in the editor.
+    $per_page = min((int) $request->get_param('per_page') ?: 10, max(100, ownframework_agenda_get_configured_per_page()));
+    $per_page = max(1, $per_page);
 
-    $query = ownframework_agenda_new_query($params, $paged, $per_page);
-    $parsed = ownframework_agenda_parse_params($params);
+    // Eén keer opzoeken en doorgeven, in plaats van drie keer dezelfde query.
+    $month_options = ownframework_agenda_get_month_options();
+    $query = ownframework_agenda_new_query($params, $paged, $per_page, $month_options);
+    $parsed = ownframework_agenda_parse_params($params, $month_options);
 
     $response = [
         'success' => true,
@@ -744,7 +795,7 @@ function ownframework_agenda_rest_filter(WP_REST_Request $request): WP_REST_Resp
         'pagination_html' => ownframework_agenda_render_pagination($paged, $query->max_num_pages),
         'taxonomy_counts' => ownframework_agenda_facet_counts($parsed['search'], $parsed['tax_terms'], $parsed['periode'], $parsed['month']),
         'periode_counts' => ownframework_agenda_periode_counts($parsed['search'], $parsed['tax_terms'], $parsed['month']),
-        'month_counts' => ownframework_agenda_month_counts($parsed['search'], $parsed['tax_terms'], $parsed['periode']),
+        'month_counts' => ownframework_agenda_month_counts($parsed['search'], $parsed['tax_terms'], $parsed['periode'], $month_options),
     ];
 
     return new WP_REST_Response($response);

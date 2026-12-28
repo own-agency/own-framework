@@ -74,8 +74,8 @@ function ownframework_vacatures_parse_params(array $params): array
         : '';
 
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'ASC' ? 'ASC' : 'DESC';
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'ASC' ? 'ASC' : 'DESC';
 
     $tax_terms = [];
     foreach (ownframework_vacatures_get_taxonomies() as $slug => $tax) {
@@ -435,7 +435,8 @@ function ownframework_vacatures_rest_filter(WP_REST_Request $request): WP_REST_R
 {
     $params = $request->get_params();
     $paged = max(1, (int) $request->get_param('paged'));
-    $per_page = (int) $request->get_param('per_page') ?: 10;
+    $per_page = min((int) $request->get_param('per_page') ?: 10, max(100, ownframework_vacatures_get_configured_per_page()));
+    $per_page = max(1, $per_page);
 
     $query = ownframework_vacatures_new_query($params, $paged, $per_page);
     $parsed = ownframework_vacatures_parse_params($params);

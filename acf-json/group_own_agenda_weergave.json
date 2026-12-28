@@ -1,0 +1,49 @@
+{
+    "key": "group_own_agenda_weergave",
+    "title": "Weergave",
+    "fields": [
+        {
+            "key": "field_own_agenda_has_page",
+            "label": "Eigen pagina",
+            "name": "agenda_has_page",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Uit: het moment staat alleen in het agenda-overzicht, zonder link en zonder eigen pagina. Handig voor momenten die met hun titel compleet zijn, zoals een lesvrije dag. Een moment met aanmelden heeft altijd een eigen pagina.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "allow_in_bindings": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "agenda"
+            }
+        ]
+    ],
+    "menu_order": 10,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": "",
+    "modified": 1797417584
+}

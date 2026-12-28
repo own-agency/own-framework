@@ -40,18 +40,43 @@ function ownframework_agenda_sync_sort_meta($post_id): void
         return;
     }
 
-    $event_type = get_field('event_type', $post_id) ?: 'single';
+    ownframework_agenda_write_sort_meta($post_id);
+}
+
+/**
+ * The sort pair for one moment, computed but not written — split out of
+ * ownframework_agenda_sync_sort_meta() so code that writes the fields itself
+ * (inc/agenda-sync/, which uses update_field(): acf/save_post never fires
+ * there) can keep agenda_sort_start/_end correct through the exact same rule.
+ *
+ * @return array{start: string, end: string} Ymd strings, '' when unset.
+ */
+function ownframework_agenda_compute_sort_dates(int $post_id): array
+{
+    $event_type = ownframework_get_field('event_type', $post_id) ?: 'single';
 
     if ($event_type === 'multi') {
-        $start = get_field('start_date', $post_id) ?: '';
-        $end = get_field('end_date', $post_id) ?: $start;
+        $start = ownframework_get_field('start_date', $post_id) ?: '';
+        $end = ownframework_get_field('end_date', $post_id) ?: $start;
+        // An end date typed before the start (Ymd strings compare in order)
+        // would make every "ends on or after" query skip the moment.
+        if ($start !== '' && $end < $start) {
+            $end = $start;
+        }
     } else {
-        $start = get_field('event_date', $post_id) ?: '';
+        $start = ownframework_get_field('event_date', $post_id) ?: '';
         $end = $start;
     }
 
-    update_post_meta($post_id, 'agenda_sort_start', $start);
-    update_post_meta($post_id, 'agenda_sort_end', $end);
+    return ['start' => (string) $start, 'end' => (string) $end];
+}
+
+function ownframework_agenda_write_sort_meta(int $post_id): void
+{
+    $dates = ownframework_agenda_compute_sort_dates($post_id);
+
+    update_post_meta($post_id, 'agenda_sort_start', $dates['start']);
+    update_post_meta($post_id, 'agenda_sort_end', $dates['end']);
 }
 
 /**
@@ -63,11 +88,11 @@ function ownframework_agenda_sync_sort_meta($post_id): void
  */
 function ownframework_agenda_format_date(int $post_id): string
 {
-    $event_type = get_field('event_type', $post_id) ?: 'single';
+    $event_type = ownframework_get_field('event_type', $post_id) ?: 'single';
 
     if ($event_type === 'multi') {
-        $start = get_field('start_date', $post_id);
-        $end = get_field('end_date', $post_id) ?: $start;
+        $start = ownframework_get_field('start_date', $post_id);
+        $end = ownframework_get_field('end_date', $post_id) ?: $start;
 
         if (!$start) {
             return '';
@@ -93,19 +118,19 @@ function ownframework_agenda_format_date(int $post_id): string
         return date_i18n('j F Y', $start_ts) . ' - ' . date_i18n('j F Y', $end_ts);
     }
 
-    $date = get_field('event_date', $post_id);
+    $date = ownframework_get_field('event_date', $post_id);
     if (!$date) {
         return '';
     }
 
     $formatted = date_i18n('j F Y', strtotime($date));
 
-    if ((bool) get_field('all_day', $post_id)) {
+    if ((bool) ownframework_get_field('all_day', $post_id)) {
         return $formatted;
     }
 
-    $start_time = get_field('start_time', $post_id);
-    $end_time = get_field('end_time', $post_id);
+    $start_time = ownframework_get_field('start_time', $post_id);
+    $end_time = ownframework_get_field('end_time', $post_id);
 
     if ($start_time && $end_time) {
         return sprintf(
@@ -167,11 +192,11 @@ function ownframework_agenda_format_date(int $post_id): string
  */
 function ownframework_agenda_get_date_badge(int $post_id): array
 {
-    $event_type = get_field('event_type', $post_id) ?: 'single';
+    $event_type = ownframework_get_field('event_type', $post_id) ?: 'single';
 
     if ($event_type === 'multi') {
-        $start = get_field('start_date', $post_id);
-        $end = get_field('end_date', $post_id) ?: $start;
+        $start = ownframework_get_field('start_date', $post_id);
+        $end = ownframework_get_field('end_date', $post_id) ?: $start;
 
         if (!$start) {
             return ['day' => '', 'month' => '', 'year' => '', 'range' => false, 'complete' => true, 'iso' => ''];
@@ -208,7 +233,7 @@ function ownframework_agenda_get_date_badge(int $post_id): array
         ];
     }
 
-    $date = get_field('event_date', $post_id);
+    $date = ownframework_get_field('event_date', $post_id);
     if (!$date) {
         return ['day' => '', 'month' => '', 'year' => '', 'range' => false, 'complete' => true, 'iso' => ''];
     }
@@ -222,7 +247,7 @@ function ownframework_agenda_get_date_badge(int $post_id): array
         'range' => false,
         // A timed moment needs the time spelled out somewhere — the badge has
         // no room for it, only the day/month.
-        'complete' => (bool) get_field('all_day', $post_id),
+        'complete' => (bool) ownframework_get_field('all_day', $post_id),
         'iso' => date_i18n('Y-m-d', $ts),
     ];
 }
@@ -254,14 +279,14 @@ function ownframework_agenda_get_card_caption(int $post_id, array $date_badge): 
         return '';
     }
 
-    $event_type = get_field('event_type', $post_id) ?: 'single';
+    $event_type = ownframework_get_field('event_type', $post_id) ?: 'single';
 
     if ($event_type === 'multi') {
         return ownframework_agenda_format_date($post_id);
     }
 
-    $start_time = get_field('start_time', $post_id);
-    $end_time = get_field('end_time', $post_id);
+    $start_time = ownframework_get_field('start_time', $post_id);
+    $end_time = ownframework_get_field('end_time', $post_id);
 
     if ($start_time && $end_time) {
         return sprintf(
@@ -288,14 +313,55 @@ function ownframework_agenda_get_card_caption(int $post_id, array $date_badge): 
  */
 function ownframework_agenda_is_multi_day(int $post_id): bool
 {
-    if ((get_field('event_type', $post_id) ?: 'single') !== 'multi') {
+    if ((ownframework_get_field('event_type', $post_id) ?: 'single') !== 'multi') {
         return false;
     }
 
-    $start = get_field('start_date', $post_id);
-    $end = get_field('end_date', $post_id) ?: $start;
+    $start = ownframework_get_field('start_date', $post_id);
+    $end = ownframework_get_field('end_date', $post_id) ?: $start;
 
     return $start && $end && $start !== $end;
+}
+
+/**
+ * Whether a moment links to its own single page. Reads the raw meta, not
+ * get_field(): a moment saved before this field existed has no meta row at
+ * all, and must keep its page — only an explicit '0' turns it off. A moment
+ * with signup always keeps its page, because the signup form (and
+ * own-event-reminders, which ties entries to the referring page) lives there.
+ */
+function ownframework_agenda_has_page(int $post_id): bool
+{
+    if (get_post_meta($post_id, 'agenda_has_page', true) !== '0') {
+        return true;
+    }
+
+    return (bool) get_post_meta($post_id, 'signup_enabled', true);
+}
+
+/**
+ * IDs of published moments without their own page, for the sitemap and search
+ * exclusions. Empty on every site that never switched the field off, so those
+ * queries stay exactly as they were.
+ *
+ * @return list<int>
+ */
+function ownframework_agenda_ids_without_page(): array
+{
+    static $ids = null;
+
+    if ($ids === null) {
+        global $wpdb;
+        $ids = array_map('intval', $wpdb->get_col($wpdb->prepare(
+            "SELECT p.ID FROM {$wpdb->posts} p
+             INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = 'agenda_has_page' AND pm.meta_value = '0'
+             LEFT JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'signup_enabled'
+             WHERE p.post_type = %s AND p.post_status = 'publish' AND (su.meta_value IS NULL OR su.meta_value != '1')",
+            OWNFRAMEWORK_AGENDA_POST_TYPE
+        )));
+    }
+
+    return $ids;
 }
 
 /**
@@ -309,13 +375,13 @@ function ownframework_agenda_is_multi_day(int $post_id): bool
  */
 function ownframework_agenda_get_signup(int $post_id): array
 {
-    $enabled = (bool) get_field('signup_enabled', $post_id);
-    $method = get_field('signup_method', $post_id) ?: 'url';
+    $enabled = (bool) ownframework_get_field('signup_enabled', $post_id);
+    $method = ownframework_get_field('signup_method', $post_id) ?: 'url';
 
     return [
         'enabled' => $enabled,
         'method' => $method,
-        'url' => $enabled && $method === 'url' ? (string) get_field('signup_url', $post_id) : '',
-        'form_id' => $enabled && $method === 'form' ? (string) get_field('signup_form_id', $post_id) : '',
+        'url' => $enabled && $method === 'url' ? (string) ownframework_get_field('signup_url', $post_id) : '',
+        'form_id' => $enabled && $method === 'form' ? (string) ownframework_get_field('signup_form_id', $post_id) : '',
     ];
 }

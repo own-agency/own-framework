@@ -49,14 +49,14 @@ defined('ABSPATH') || exit();
 
 $title = trim($block['title'] ?? '');
 
-$step_color = $block['stepColor'] ?: 'var(--wp--preset--color--primary)';
+$step_color = ($block['stepColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 // Geen eigen default: valt terug op wit, het vaakst leesbare nummer/vinkje
 // boven op een gekleurd rondje, zonder dat een editor die niets kiest daar
 // zelf iets voor moet instellen.
-$step_number_color = $block['stepNumberColor'] ?: '#fff';
+$step_number_color = ($block['stepNumberColor'] ?? '') ?: '#fff';
 // Zonder eigen lijnkleur volgt de lijn het rondje, precies zoals in de
 // aangeleverde referentie-implementatie ($stepsLineColor ?: $stepsBgColor).
-$step_line_color = $block['stepLineColor'] ?: $step_color;
+$step_line_color = ($block['stepLineColor'] ?? '') ?: $step_color;
 
 if (!empty($block['style']['color']['background'])) {
     $bg_value = $block['style']['color']['background'];

@@ -105,6 +105,24 @@ function ownframework_post_type_disabled(string $post_type): bool
 }
 
 /**
+ * Op een losse site laat wp-admin/options.php iedere gebruiker met
+ * manage_options elke optie op naam wegschrijven (page_options=…). Daarmee
+ * kon een klantbeheerder deze ontwikkelaarsinstellingen buiten de
+ * ontwikkelaarspagina om aanzetten. Via options.php alleen nog voor een
+ * ontwikkelaar; de ontwikkelaarspagina zelf (REST) en WP-CLI raken dit niet.
+ * Multisite heeft dit gat niet: daar vraagt options.php manage_network_options.
+ */
+foreach (['ownframework_disabled_post_types', 'ownframework_agenda_features', 'ownframework_google_maps_api_key'] as $ownframework_dev_option) {
+    add_filter("pre_update_option_{$ownframework_dev_option}", function ($value, $old_value) {
+        if (($GLOBALS['pagenow'] ?? '') === 'options.php' && !ownframework_is_developer()) {
+            return $old_value;
+        }
+        return $value;
+    }, 10, 2);
+}
+unset($ownframework_dev_option);
+
+/**
  * Site-wisselaar (acf/footer-topbar): ook sites tonen die in Netwerkbeheer →
  * Sites nog niet als "Public" staan. Netwerkbreed, want het gaat over welke
  * sites van het netwerk zichtbaar zijn, niet over één site.

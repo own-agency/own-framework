@@ -3,7 +3,7 @@
 /**
  * Title: Content met formulier
  * Slug: own-framework/content-met-formulier
- * Categories: own-framework
+ * Categories: own-framework-contact
  * Description: Titel en tekst naast een Forminator-formulier. Op mobiel staat het formulier automatisch onder de tekst, op desktop ernaast.
  * Keywords: content, formulier, forminator, contact, sectie
  */

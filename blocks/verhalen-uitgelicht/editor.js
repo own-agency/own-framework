@@ -1,5 +1,5 @@
 /**
- * "Instellingen" (bron/aantal/weergave/paginatie) en "Kleuren" (kaartinhoud
+ * "Inhoud" (bron/aantal/weergave/paginatie) en "Kleuren" (kaartinhoud
  * over de foto, en — alleen bij "Slider" — navigatiekleur en paginatiekleur)
  * — de handmatige verhalenselectie zelf zit NIET hier: dat is een echt
  * ACF-veld (Relationship, acf-json/group_own_verhalen_uitgelicht_selectie.
@@ -12,8 +12,8 @@
  * Meerdere velden verbergen zich afhankelijk van een andere keuze: "Aantal
  * verhalen" alleen bij "Bron" op "Recent" (bij "Handmatig gekozen" bepaalt
  * het ACF-veld zelf hoeveel er zijn), "Paginatie-bolletjes tonen"/
- * "Navigatiekleur"/"Paginatiekleur" alleen bij "Weergave" op "Slider" (een
- * raster heeft geen knoppen/bolletjes) en "Paginatiekleur" daarbinnen ook
+ * "Vorige/volgende-knoppen"/"Actief bolletje" alleen bij "Weergave" op "Slider" (een
+ * raster heeft geen knoppen/bolletjes) en "Actief bolletje" daarbinnen ook
  * pas als "Paginatie-bolletjes tonen" zelf aanstaat.
  *
  * Plain wp.element.createElement (no JSX), same reason as every other
@@ -89,14 +89,14 @@
 				colorSettings.push({
 					value: attrs.navColor || '',
 					onChange: setColorAttr('navColor'),
-					label: 'Navigatiekleur (pijlen)',
+					label: 'Vorige/volgende-knoppen',
 				});
 
 				if (attrs.showPagination) {
 					colorSettings.push({
 						value: attrs.paginationColor || '',
 						onChange: setColorAttr('paginationColor'),
-						label: 'Paginatiekleur (bolletjes)',
+						label: 'Actief bolletje',
 					});
 				}
 			}
@@ -104,7 +104,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Instellingen', initialOpen: true },
+					el(PanelBody, { title: 'Inhoud', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,
@@ -137,23 +137,6 @@
 								],
 								onChange: setAttr('layout'),
 							}),
-							el(SelectControl, {
-								__next40pxDefaultSize: true,
-								__nextHasNoMarginBottom: true,
-								label: 'Kop-niveau titel kaart',
-								help: 'Standaard H3, ondergeschikt aan de H2 van de titel hierboven — pas dit alleen aan als de pagina-structuur elders om een ander niveau vraagt.',
-								value: String(attrs.cardTitleLevel || 3),
-								options: [
-									{ label: 'H2', value: '2' },
-									{ label: 'H3', value: '3' },
-									{ label: 'H4', value: '4' },
-									{ label: 'H5', value: '5' },
-									{ label: 'H6', value: '6' },
-								],
-								onChange: function (value) {
-									props.setAttributes({ cardTitleLevel: parseInt(value, 10) });
-								},
-							}),
 							isSlider && el(ToggleControl, {
 								__nextHasNoMarginBottom: true,
 								label: 'Paginatie-bolletjes tonen',
@@ -162,6 +145,25 @@
 							})
 						)
 					)
+				),
+				el(InspectorControls, { group: 'advanced' },
+					el(SelectControl, {
+						__next40pxDefaultSize: true,
+						__nextHasNoMarginBottom: true,
+						label: 'Kopniveau van de kaarttitel',
+						help: 'Standaard H3, ondergeschikt aan de H2 van de titel hierboven — pas dit alleen aan als de pagina-structuur elders om een ander niveau vraagt.',
+						value: String(attrs.cardTitleLevel || 3),
+						options: [
+							{ label: 'H2', value: '2' },
+							{ label: 'H3', value: '3' },
+							{ label: 'H4', value: '4' },
+							{ label: 'H5', value: '5' },
+							{ label: 'H6', value: '6' },
+						],
+						onChange: function (value) {
+							props.setAttributes({ cardTitleLevel: parseInt(value, 10) });
+						},
+					})
 				),
 				el(InspectorControls, null,
 					el(PanelColorSettings, {

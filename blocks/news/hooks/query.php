@@ -72,8 +72,8 @@ function ownframework_news_get_filter_data(): array
 function ownframework_news_parse_params(array $params): array
 {
     $allowed_orderby = ['date' => 'date', 'title' => 'title'];
-    $orderby = $allowed_orderby[$params['orderby'] ?? ''] ?? 'date';
-    $order = strtoupper((string) ($params['order'] ?? '')) === 'ASC' ? 'ASC' : 'DESC';
+    $orderby = $allowed_orderby[is_string($params['orderby'] ?? null) ? $params['orderby'] : ''] ?? 'date';
+    $order = is_string($params['order'] ?? null) && strtoupper($params['order']) === 'ASC' ? 'ASC' : 'DESC';
 
     // Reads "category[]=slug-a&category[]=slug-b" (bracketed), not a bare
     // repeated "category=a&category=b" — PHP only keeps the LAST value for a
@@ -420,7 +420,8 @@ function ownframework_news_rest_filter(WP_REST_Request $request): WP_REST_Respon
 {
     $params = $request->get_params();
     $paged = max(1, (int) $request->get_param('paged'));
-    $per_page = (int) $request->get_param('per_page') ?: 10;
+    $per_page = min((int) $request->get_param('per_page') ?: 10, max(100, ownframework_news_get_configured_per_page()));
+    $per_page = max(1, $per_page);
 
     $query = ownframework_news_new_query($params, $paged, $per_page);
     $parsed = ownframework_news_parse_params($params);

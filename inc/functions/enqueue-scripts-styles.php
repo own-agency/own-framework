@@ -98,32 +98,50 @@ function ownframework_enqueue_editor_assets()
         );
     }
 
-    // Los, MINIMAAL bestand (src/js/editor-scripts.js), niet main.js zelf:
-    // zonder Swiper-initialisatie blijven de paginatie-bolletjes van acf/hero
-    // en acf/afbeeldingen-slider onzichtbaar in de editor (die <span>'s
-    // worden pas door Swiper zelf aangemaakt, render.php zet alleen de lege
-    // container neer) — maar main.js's overige scripts (Alpine.start(),
-    // header.js, header-nav-touch.js, live-search.js) gaan uit van de VOLLE
-    // pagina (een echte <header>, de zoekmodal's eigen ancestor-context) die
-    // er in een block-editor-iframe met alleen dít blok's eigen preview-DOM
-    // niet is. Alpine die daar toch overheen scant kan vastlopen op een
-    // ontbrekend element/store — de editor werd daardoor ooit even helemaal
-    // niet meer klikbaar, een veel groter probleem dan onopgemaakte
-    // paginatie-bolletjes. editor-scripts.js importeert daarom bewust alleen
-    // hero.js + image-slider.js, niets anders uit main.js.
+    ownframework_relabel_align_controls();
+}
+add_action("enqueue_block_editor_assets", "ownframework_enqueue_editor_assets");
+
+// Los, MINIMAAL bestand (src/js/editor-scripts.js), niet main.js zelf:
+// zonder Swiper-initialisatie blijven de paginatie-bolletjes van acf/hero
+// en acf/afbeeldingen-slider onzichtbaar in de editor (die <span>'s
+// worden pas door Swiper zelf aangemaakt, render.php zet alleen de lege
+// container neer) — maar main.js's overige scripts (Alpine.start(),
+// header.js, header-nav-touch.js, live-search.js) gaan uit van de VOLLE
+// pagina (een echte <header>, de zoekmodal's eigen ancestor-context) die
+// er in een block-editor-iframe met alleen dít blok's eigen preview-DOM
+// niet is. Alpine die daar toch overheen scant kan vastlopen op een
+// ontbrekend element/store — de editor werd daardoor ooit even helemaal
+// niet meer klikbaar, een veel groter probleem dan onopgemaakte
+// paginatie-bolletjes. editor-scripts.js importeert daarom bewust alleen
+// hero.js + image-slider.js, niets anders uit main.js.
+//
+// Via "enqueue_block_assets", niet "enqueue_block_editor_assets": de canvas is
+// een iframe, en scripts van die laatste hook draaien alleen in het beheer
+// eromheen, waar geen enkele slider staat.
+add_action("enqueue_block_assets", function (): void {
+    if (!is_admin()) {
+        return;
+    }
+
+    $manifest_path = get_template_directory() . "/assets/.vite/manifest.json";
+
+    if (!file_exists($manifest_path)) {
+        return;
+    }
+
+    $manifest = json_decode(file_get_contents($manifest_path), true);
+
     if (isset($manifest["src/js/editor-scripts.js"]["file"])) {
         wp_enqueue_script(
             "theme-scripts-editor",
-            $theme_uri . "/assets/" . $manifest["src/js/editor-scripts.js"]["file"],
+            get_template_directory_uri() . "/assets/" . $manifest["src/js/editor-scripts.js"]["file"],
             [],
             null,
             true,
         );
     }
-
-    ownframework_relabel_align_controls();
-}
-add_action("enqueue_block_editor_assets", "ownframework_enqueue_editor_assets");
+});
 
 /**
  * Herlabelt Gutenberg's eigen breedte-uitlijningslabels ("Geen"/"Wijde

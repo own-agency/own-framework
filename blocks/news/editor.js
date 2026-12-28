@@ -44,7 +44,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Berichten per pagina', initialOpen: true },
+					el(PanelBody, { title: 'Resultaten', initialOpen: true },
 						el(RangeControl, {
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
@@ -75,28 +75,28 @@
 								onChange: function (value) {
 									props.setAttributes({ cardTitleColor: resolveToPresetVar(value) });
 								},
-								label: 'Berichten-kaart: titelkleur',
+								label: 'Kaart: titel',
 							},
 							{
 								value: attrs.cardTextColor || '',
 								onChange: function (value) {
 									props.setAttributes({ cardTextColor: resolveToPresetVar(value) });
 								},
-								label: 'Berichten-kaart: tekstkleur',
+								label: 'Kaart: tekst',
 							},
 							{
 								value: attrs.cardBackgroundColor || '',
 								onChange: function (value) {
 									props.setAttributes({ cardBackgroundColor: resolveToPresetVar(value) });
 								},
-								label: 'Berichten-kaart: achtergrondkleur',
+								label: 'Kaart: achtergrond',
 							},
 							{
 								value: attrs.cardLinkColor || '',
 								onChange: function (value) {
 									props.setAttributes({ cardLinkColor: resolveToPresetVar(value) });
 								},
-								label: 'Berichten-kaart: linkkleur (los van de badges)',
+								label: 'Kaart: link (los van de badges)',
 							},
 						],
 					})

@@ -44,6 +44,48 @@ heeft, bouwt `own-framework.zip` en zet die sectie als releasetekst op GitHub.
 Sites zien de update binnen 12 uur, of meteen via "Opnieuw controleren" op
 Netwerkbeheer → Updates.
 
+## Checklist vóór een release
+
+- CI is groen, ook de job `render`.
+- Getest op een **kopie van een echte klantsite**, op een netwerk ook op een
+  subsite: voorpagina, een gewone pagina, de archieven en detailpagina's, en
+  opslaan in de editor zonder "Dit blok bevat onverwachte inhoud".
+- Op de kopie gekeken welke sjablonen in de Site Editor zijn aangepast
+  (`wp post list --post_type=wp_template,wp_template_part`, per site). Die
+  krijgen wijzigingen uit `templates/` en `parts/` niet.
+- Voor het bijwerken van een live site: een backup van de database én de
+  themamap.
+- Terugdraaien weet je vooraf: upload de zip van de vorige release
+  (`https://github.com/own-agency/own-framework/releases/download/vX.Y.Z/own-framework.zip`)
+  via Weergave → Thema's → Thema uploaden (netwerk: Netwerkbeheer → Thema's)
+  en kies voor vervangen. Op een netwerk geldt dat voor alle sites tegelijk.
+- Vraag vóór het taggen om een uitdrukkelijk akkoord. Een release komt bij
+  alle klantsites terecht, en een tag kun je niet verplaatsen of verwijderen.
+
+## Veilig wijzigen
+
+Live sites moeten kunnen bijwerken zonder iets te verliezen.
+
+- **Hernoem niets dat is opgeslagen**: blocks, attributen, velden, opties,
+  meta, slugs, capabilities (zie "Never rename these" in `CLAUDE.md`).
+- **Verander geen standaardwaarde van een bestaand attribuut.** Een block dat
+  de standaard gebruikt, heeft hem niet opgeslagen en ziet er dan ineens
+  anders uit. Een nieuw attribuut krijgt als standaard het oude gedrag.
+- **`render.php` blijft oude attributen en waarden begrijpen.** Zet de oude
+  markup als voorbeeld in `tests/fixtures/`.
+- **Houd preset-slugs in `theme.json`** (kleuren, lettergroottes, ruimtes,
+  schaduwen): ze staan in de opgeslagen inhoud.
+- **Verhoog `modified` in een gewijzigd `acf-json`-bestand** (nooit in de
+  toekomst), anders meldt wp-admin niet dat er iets te synchroniseren is. De
+  website gebruikt altijd de JSON uit het thema, ook als er een kopie in de
+  database staat.
+- **Bewerk veldgroepen van het thema niet op een klantsite.** Zonder child
+  theme schrijft SCF de wijziging in de themamap en gooit de volgende update
+  die weg.
+- **Zet niets eigens in de themamap.** Een update vervangt de hele map.
+- **Data omzetten** gaat via `inc/functions/upgrade.php`: herhaalbaar, en
+  alleen toevoegen of kopiëren, nooit wissen of overschrijven.
+
 ## Wat je niet breekt
 
 - **Opgeslagen namen** (blocknamen, ACF-velden, post types, capabilities):

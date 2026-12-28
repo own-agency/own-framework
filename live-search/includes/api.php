@@ -11,8 +11,10 @@ add_action('rest_api_init', function () {
 				'required' => true,
 				'type' => 'string',
 				'sanitize_callback' => 'sanitize_text_field',
-				'validate_callback' => function (string $value): bool {
-					return mb_strlen(trim($value)) >= (int) OWNFRAMEWORK_LIVE_SEARCH_CONFIG['min_chars'];
+				'validate_callback' => function ($value): bool {
+					// ?q[]=x arrives as an array: refuse it, don't crash.
+					return is_string($value)
+						&& mb_strlen(trim($value)) >= (int) OWNFRAMEWORK_LIVE_SEARCH_CONFIG['min_chars'];
 				},
 			],
 		],
@@ -22,7 +24,8 @@ add_action('rest_api_init', function () {
 function ownframework_live_search_handle_request(WP_REST_Request $request): WP_REST_Response
 {
 	$config = OWNFRAMEWORK_LIVE_SEARCH_CONFIG;
-	$term = trim($request->get_param('q'));
+	// Shortened, not refused: the search box shows a refusal as an error.
+	$term = trim(mb_substr(trim($request->get_param('q')), 0, (int) $config['max_chars']));
 
 	// Short-lived cache: the same term gets re-submitted a lot (keystrokes
 	// settling on one debounced value, visitors searching the same thing) and
@@ -48,10 +51,13 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 	}
 
 	// ── Main query (title + content + excerpt via 's') ──────────────────────
+	// No password-protected posts, for anyone: WP_Query only hides them from
+	// logged-out users, and the cached response below is shared by everyone.
 	// no_found_rows: only ->posts is used, so skip WP_Query's found-rows count.
 	$query = new WP_Query([
 		'post_type' => $config['post_types'],
 		'post_status' => 'publish',
+		'has_password' => false,
 		'posts_per_page' => (int) $config['per_page'],
 		's' => $term,
 		'no_found_rows' => true,
@@ -65,6 +71,7 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 		$acf_query = new WP_Query([
 			'post_type' => $config['post_types'],
 			'post_status' => 'publish',
+			'has_password' => false,
 			'posts_per_page' => (int) $config['per_page'],
 			'meta_query' => $meta_query,
 			'fields' => 'ids',
@@ -83,6 +90,7 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 			'post__in' => $extra_ids,
 			'post_type' => $config['post_types'],
 			'post_status' => 'publish',
+			'has_password' => false,
 			'posts_per_page' => count($extra_ids),
 			'orderby' => 'post__in',
 			'no_found_rows' => true,
@@ -101,7 +109,7 @@ function ownframework_live_search_handle_request(WP_REST_Request $request): WP_R
 		$acf_data = [];
 		if ($has_acf && function_exists('get_field')) {
 			foreach ($acf_display as $field_key) {
-				$value = get_field($field_key, $post->ID);
+				$value = ownframework_get_field($field_key, $post->ID);
 				if (!empty($value) && is_string($value)) {
 					$acf_data[$field_key] = wp_strip_all_tags($value);
 				}

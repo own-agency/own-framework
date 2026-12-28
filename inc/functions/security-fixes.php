@@ -63,9 +63,10 @@ add_filter(
     1,
 );
 
-// Do NOT gate the REST API on is_user_logged_in(). Two routes are deliberately
-// open to guests (permission_callback => __return_true) and are called from the
-// front end: live-search/v1/query and ownframework/v1/onderzoek ("Toon meer").
+// Do NOT gate the REST API on is_user_logged_in(). These routes are open to
+// guests and called from the front end: own-live-search/v1/query, the /filter
+// routes of agenda, news, vacatures and verhalen, and own-agenda/v1/calendar.
+// Grep register_rest_route for the full list before changing REST access.
 
 // No theme/plugin file editing from wp-admin.
 if (!defined("DISALLOW_FILE_EDIT")) {

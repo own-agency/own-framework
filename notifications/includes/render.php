@@ -36,7 +36,7 @@ defined('ABSPATH') || exit();
 
 add_action('wp_footer', function (): void {
 	$notifications = array_values(array_filter(
-		get_field('notifications', 'option') ?: [],
+		ownframework_get_field('notifications', 'option') ?: [],
 		fn($row) => empty($row['hide_notification'])
 	));
 
@@ -61,7 +61,7 @@ add_action('wp_footer', function (): void {
 	// resolves to) — that alone would NOT have fixed the cache collision
 	// above, since the cache key is always the field's raw name regardless
 	// of which selector get_field() is called with.
-	$colors = get_field('field_6a7db0310a130', 'option') ?: [];
+	$colors = ownframework_get_field('field_6a7db0310a130', 'option') ?: [];
 
 	$stack_style = '';
 	foreach (
@@ -82,7 +82,7 @@ add_action('wp_footer', function (): void {
 	// rij uit de repeater het dichtst bij de hoek zelf staat, met latere rijen
 	// die er steeds verder van AF stapelen — nooit richting het midden van het
 	// scherm, ongeacht welke hoek gekozen is.
-	$position = get_field('position', 'option') ?: 'bottom-right';
+	$position = ownframework_get_field('position', 'option') ?: 'bottom-right';
 	// Bottom-anchored variants get "own-notifications--dock-bottom" instead of
 	// a plain "bottom-4": a fixed corner stack and the page's own footer both
 	// want the same bottom-of-viewport space, so once a visitor scrolls far

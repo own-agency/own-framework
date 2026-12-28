@@ -2,6 +2,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { Button, Notice, Spinner } from '@wordpress/components';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 
+import AgendaFeatures from './components/AgendaFeatures.js';
 import ContentTypes from './components/ContentTypes.js';
 import Integrations from './components/Integrations.js';
 import SiteSwitcher from './components/SiteSwitcher.js';
@@ -30,6 +31,7 @@ function toForm( state ) {
 						)
 					),
 					mapsKey: site.mapsKey,
+					agendaFeatures: { ...site.agendaFeatures },
 				},
 			] )
 		),
@@ -165,6 +167,19 @@ export default function App() {
 								postTypes: {
 									...form.sites[ id ].postTypes,
 									[ slug ]: enabled,
+								},
+							} )
+						}
+					/>
+					<AgendaFeatures
+						state={ state }
+						form={ form }
+						isMultisite={ isMultisite }
+						onToggle={ ( id, key, enabled ) =>
+							setSite( id, {
+								agendaFeatures: {
+									...form.sites[ id ].agendaFeatures,
+									[ key ]: enabled,
 								},
 							} )
 						}

@@ -1,0 +1,11 @@
+{
+  "mappings": {
+    "wp-content/themes/own-framework": "."
+  },
+  "config": {
+    "OWN_SMOKE_TEST": true,
+    "WP_DEBUG": true,
+    "WP_DEBUG_LOG": true,
+    "WP_DEBUG_DISPLAY": false
+  }
+}

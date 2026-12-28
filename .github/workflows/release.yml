@@ -24,6 +24,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      # A tag on an unmerged branch would otherwise reach every client site.
+      - name: Tag is on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || { echo "Tag ${GITHUB_REF_NAME} is not on main"; exit 1; }
 
       - name: Version and changelog match the tag
         run: |
@@ -44,7 +51,7 @@ jobs:
       # Same pnpm as devEngines.packageManager in package.json.
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          version: '11.10.0'
+          version: '11.11.0'
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

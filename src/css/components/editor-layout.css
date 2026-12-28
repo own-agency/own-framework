@@ -69,3 +69,53 @@
   padding: 0 !important;
   background: transparent !important;
 }
+/*
+ * acf/proces in the editor: every acf/proces-stap sits in its own block
+ * wrapper, so proces.css's ".own-proces-stap:last-child" matches all of them
+ * (checkmarks instead of 1, 2, 3). Restore the normal step for every wrapper
+ * that still has another step after it.
+ */
+.own-proces-list > [data-block] {
+  flex: 1 1 0%;
+}
+
+.own-proces-list > [data-block]:has(~ [data-type="acf/proces-stap"]) .own-proces-stap-number-text {
+  display: inline;
+}
+
+.own-proces-list > [data-block]:has(~ [data-type="acf/proces-stap"]) .own-proces-stap-check {
+  display: none;
+}
+
+.own-proces-list > [data-block]:has(~ [data-type="acf/proces-stap"]) .own-proces-stap-connector {
+  display: block;
+}
+
+/*
+ * core/video in the editor is a bare <video> with the browser's own controls;
+ * the website shows the theme's player (inc/functions/video-player.php): the
+ * poster with a big play button. The preview is inert anyway, so hide the
+ * controls and draw that button.
+ */
+.block-editor-block-list__block.wp-block-video video::-webkit-media-controls {
+  display: none !important;
+}
+
+.block-editor-block-list__block.wp-block-video:has(> video)::after {
+  content: "\25B6";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding-left: 0.25rem;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  font-size: 1.25rem;
+  background: var(--own-video-player-color, var(--wp--preset--color--primary));
+  color: var(--own-video-player-text-color, #fff);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

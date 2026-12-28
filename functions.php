@@ -16,6 +16,7 @@ $ownframework_autoload = [
     "/live-search/load.php",
     "/notifications/load.php",
     "/developer/load.php",
+    "/agenda-sync/load.php",
 ];
 foreach ($ownframework_autoload as $ownframework_pattern) {
     foreach (glob(get_template_directory() . $ownframework_pattern) as $file) {

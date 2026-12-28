@@ -46,6 +46,10 @@ Object.keys(taxonomyFilters).forEach((key) => {
   initialFilters[key] = Array.isArray(activeTerms[key]) ? [...activeTerms[key]] : [];
 });
 
+// The list request in flight; a newer one aborts it, so a slow answer can
+// never overwrite the newer results.
+let listRequest = null;
+
 Alpine.store("verhalenFilters", {
   taxonomyFilters,
   filters: initialFilters,
@@ -125,8 +129,12 @@ Alpine.store("verhalenFilters", {
     const results = document.querySelector("[data-own-verhalen-results]");
     if (results) results.style.opacity = "0.4";
 
+    listRequest?.abort();
+    const request = new AbortController();
+    listRequest = request;
+
     try {
-      const response = await fetch(`${window.OwnVerhalen.endpoint}?${params.toString()}`);
+      const response = await fetch(`${window.OwnVerhalen.endpoint}?${params.toString()}`, { signal: request.signal });
       const data = await response.json();
       if (!data.success) return;
 
@@ -145,10 +153,16 @@ Alpine.store("verhalenFilters", {
         }));
       });
     } catch (error) {
-      console.error("Error filtering verhalen:", error);
+      if (error.name !== "AbortError") {
+        console.error("Error filtering verhalen:", error);
+      }
     } finally {
-      this.loading = false;
-      if (results) results.style.opacity = "";
+      // Only the latest request clears the loading state.
+      if (listRequest === request) {
+        listRequest = null;
+        this.loading = false;
+        if (results) results.style.opacity = "";
+      }
     }
   },
 });

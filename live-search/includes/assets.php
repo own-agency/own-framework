@@ -17,7 +17,6 @@ add_action('wp_enqueue_scripts', function () {
 
 	wp_localize_script('theme-scripts', 'OwnLiveSearch', [
 		'endpoint' => rest_url('own-live-search/v1/query'),
-		'nonce' => wp_create_nonce('wp_rest'),
 		'minChars' => (int) $config['min_chars'],
 		'debounce' => (int) $config['debounce'],
 		'highlight' => (bool) $config['highlight'],

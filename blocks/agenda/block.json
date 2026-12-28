@@ -21,6 +21,7 @@
         "cardBackgroundColor": { "type": "string", "default": "" },
         "cardLinkColor": { "type": "string", "default": "" },
         "perPage": { "type": "number", "default": 10 },
+        "displayStyle": { "type": "string", "default": "cards" },
         "align": { "type": "string", "default": "wide" }
     },
     "supports": {

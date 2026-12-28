@@ -61,8 +61,16 @@ foreach (ownframework_agenda_get_taxonomies() as $slug => $tax) {
 }
 
 $signup = ownframework_agenda_get_signup($post_id);
+
+// A moment without its own page (inc/functions/agenda-moments-without-page.php)
+// is a plain box: no link, no "Moment bekijken", no hover.
+$has_page = ownframework_agenda_has_page($post_id);
 ?>
+<?php if ($has_page) : ?>
 <a href="<?= esc_url(get_permalink()); ?>" class="own-agenda-card own-agenda-surface group flex flex-col no-underline bg-(--own-agenda-card-bg-color) rounded-2xl overflow-hidden">
+<?php else : ?>
+<div class="own-agenda-card own-agenda-card--static own-agenda-surface flex flex-col bg-(--own-agenda-card-bg-color) rounded-2xl overflow-hidden">
+<?php endif; ?>
     <?php // "items-start": the badge sits level with the title at the top of
     // the card, matching where a reader's eye lands first — tried vertically
     // centering it against the (taller) content column instead, but on a
@@ -131,13 +139,19 @@ $signup = ownframework_agenda_get_signup($post_id);
                     </div>
                 <?php endif; ?>
 
+<?php if ($has_page) : ?>
                 <div class="flex items-center justify-between pt-5">
                     <span class="own-agenda-card__link inline-flex items-center gap-1 text-sm font-medium group-hover:underline!">
                         <?php esc_html_e('Moment bekijken', 'own-framework'); ?>
                         <?= ownframework_get_icon('arrow-right', 'w-4 h-4'); ?>
                     </span>
                 </div>
+<?php endif; ?>
             </div>
         </div>
     </article>
+<?php if ($has_page) : ?>
 </a>
+<?php else : ?>
+</div>
+<?php endif; ?>

@@ -27,7 +27,7 @@ defined("ABSPATH") || exit();
  * onaangeroerd.
  */
 add_filter("wp_theme_json_data_theme", function ($theme_json) {
-    $spacing_field = get_field("spacing", "option") ?: [];
+    $spacing_field = ownframework_get_field("spacing", "option") ?: [];
     $scale = $spacing_field["scale"] ?? "standard";
 
     // Eén tandje opgeschoven t.o.v. de vorige versie: "compact" kreeg wat

@@ -22,7 +22,7 @@ defined("ABSPATH") || exit();
  */
 function ownframework_radius_scale_css(): string
 {
-    $radius_field = get_field("radius", "option") ?: [];
+    $radius_field = ownframework_get_field("radius", "option") ?: [];
     $scale = $radius_field["scale"] ?? "medium";
 
     $values = match ($scale) {

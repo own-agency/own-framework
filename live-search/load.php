@@ -35,6 +35,9 @@ define('OWNFRAMEWORK_LIVE_SEARCH_CONFIG', [
 	// Minimaal aantal karakters voordat er gezocht wordt.
 	'min_chars' => 2,
 
+	// Langere zoektermen worden hierop afgekapt.
+	'max_chars' => 100,
+
 	// Debounce-vertraging in milliseconden.
 	'debounce' => 300,
 

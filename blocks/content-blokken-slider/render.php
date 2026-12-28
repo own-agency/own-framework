@@ -50,8 +50,8 @@ defined('ABSPATH') || exit();
 
 $title = trim($block['title'] ?? '');
 $show_pagination = !empty($block['showPagination']);
-$nav_color = $block['navColor'] ?: 'var(--wp--preset--color--primary)';
-$pagination_color = $block['paginationColor'] ?: 'var(--wp--preset--color--primary)';
+$nav_color = ($block['navColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
+$pagination_color = ($block['paginationColor'] ?? '') ?: 'var(--wp--preset--color--primary)';
 
 // Alleen 2/3/4 zijn geldige keuzes (editor.js); alles anders valt terug op de
 // block.json-default i.p.v. een willekeurig getal door te geven aan Swiper.

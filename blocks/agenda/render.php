@@ -89,6 +89,52 @@ $wrapper_attributes = get_block_wrapper_attributes([
     'style' => implode(';', $style_parts),
 ]);
 
+// "Kalender" style: one month at a time (hooks/calendar.php, parts/
+// calendar.php). Returns early, so the "Kaarten" output below is untouched.
+// "calView" (month grid or list) is local UI state like "view" below; below
+// md the list always shows (agenda.css).
+if (($block['displayStyle'] ?? 'cards') === 'calendar') {
+    $parsed = ownframework_agenda_parse_params($_GET);
+    $month = ownframework_agenda_calendar_month(isset($_GET['maand']) ? sanitize_text_field(wp_unslash($_GET['maand'])) : null);
+    $calendar = ownframework_agenda_render_calendar($month, $parsed);
+    $calendar_config = [
+        'month' => $calendar['month'],
+        'current' => current_time('Y-m'),
+        'endpoint' => rest_url('own-agenda/v1/calendar'),
+    ];
+    $calendar_attributes = get_block_wrapper_attributes([
+        'class' => trim($align_class . ' own-agenda own-agenda--calendar not-prose'),
+        'style' => implode(';', $style_parts),
+    ]);
+    ?>
+    <section <?= $calendar_attributes; ?> x-data="{ calView: (localStorage.getItem('own-agenda-cal-view') || 'month') }" data-view="month" :data-view="calView" data-own-agenda-calendar="<?= esc_attr(wp_json_encode($calendar_config)); ?>">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div data-own-agenda-cal-nav><?= $calendar['nav_html']; ?></div>
+            <div class="own-agenda-view-toggle own-agenda-surface hidden h-9 items-center gap-1 rounded-xl bg-white p-1 md:inline-flex" role="group" aria-label="<?php esc_attr_e('Weergave', 'own-framework'); ?>">
+                <button
+                    type="button"
+                    @click="calView = 'month'; localStorage.setItem('own-agenda-cal-view', 'month')"
+                    :class="calView === 'month' ? 'own-agenda-view-toggle__btn own-agenda-view-toggle__btn--active' : 'own-agenda-view-toggle__btn'"
+                    :aria-pressed="calView === 'month' ? 'true' : 'false'"
+                    class="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-sm">
+                    <?= ownframework_get_icon('grid', 'w-4 h-4'); ?><?php esc_html_e('Maand', 'own-framework'); ?>
+                </button>
+                <button
+                    type="button"
+                    @click="calView = 'list'; localStorage.setItem('own-agenda-cal-view', 'list')"
+                    :class="calView === 'list' ? 'own-agenda-view-toggle__btn own-agenda-view-toggle__btn--active' : 'own-agenda-view-toggle__btn'"
+                    :aria-pressed="calView === 'list' ? 'true' : 'false'"
+                    class="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-sm">
+                    <?= ownframework_get_icon('list', 'w-4 h-4'); ?><?php esc_html_e('Lijst', 'own-framework'); ?>
+                </button>
+            </div>
+        </div>
+        <div data-own-agenda-results class="own-agenda-cal"><?= $calendar['html']; ?></div>
+    </section>
+    <?php
+    return;
+}
+
 global $wp_query;
 $uses_main_query = empty($is_preview) && is_post_type_archive(OWNFRAMEWORK_AGENDA_POST_TYPE) && $wp_query->is_main_query();
 

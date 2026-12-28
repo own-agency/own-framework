@@ -1,9 +1,9 @@
 /**
- * "Layout" (hoogte/uitlijning/breadcrumbs) — de hero's eigen achtergrond/
+ * "Indeling" (hoogte/uitlijning/breadcrumbs) — de hero's eigen achtergrond/
  * tekstkleur gebruiken WordPress' native "Kleuren"-paneel (block.json's
  * "supports.color"): één te kleuren zone is al volledig gedekt door dat
  * native paneel, dus geen eigen kleurattribuut/-paneel nodig daarvoor.
- * Zelfde "Layout"-paneel als acf/agenda-hero's eigen editor.js.
+ * Zelfde "Indeling"-paneel als acf/agenda-hero's eigen editor.js.
  *
  * "accentColor" IS zijn eigen plain attribute + paneel (CLAUDE.md Traps #7):
  * de filterbalk-dropdown-triggers/badges (parts/filter-bar.php) zijn
@@ -63,7 +63,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,

@@ -54,7 +54,7 @@ $social_platforms = [
 $social_icon_slugs = ['x_twitter' => 'x'];
 
 $social_links = array_values(array_filter(
-	$social['socials'] ?: [],
+	($social['socials'] ?? []) ?: [],
 	fn($row) => !empty($row['social_platform']) && !empty($row['url'])
 ));
 

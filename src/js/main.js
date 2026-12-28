@@ -11,6 +11,7 @@ import "./scripts/live-search.js";
 import "./scripts/notifications.js";
 import "./scripts/vacatures-filter.js";
 import "./scripts/agenda-filter.js";
+import "./scripts/agenda-calendar.js";
 import "./scripts/news-filter.js";
 import "./scripts/verhalen-filter.js";
 import "./scripts/footer-topbar.js";

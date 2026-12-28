@@ -43,6 +43,11 @@ defined('ABSPATH') || exit();
  * losse REST-aanroep achteraf nodig, de block-editor haalt de geregistreerde
  * block-types uit dezelfde request. $pagenow/$_GET zijn hier veilig te lezen:
  * puur een UI-default bepalen, geen state-wijziging, dus geen nonce nodig.
+ *
+ * De uitzondering geldt niet voor dynamische core blocks (geen opgeslagen
+ * HTML): die blijven op "wide", anders wordt "Smal" niet bewaard. En ze geldt
+ * nooit voor de theme-blocks zelf: hun editor-default komt uit SCF, die
+ * block.json's "wide" al heeft vastgelegd voordat dit filter draait.
  */
 
 /**
@@ -82,7 +87,10 @@ function ownframework_get_admin_edited_post_type(): ?string
     return null;
 }
 
-add_filter('register_block_type_args', function (array $args): array {
+/** Post types waarvan de inhoud standaard Smal is in plaats van Normaal. */
+const OWNFRAMEWORK_SMALL_ALIGN_POST_TYPES = ['post', 'agenda', 'verhaal'];
+
+add_filter('register_block_type_args', function (array $args, string $name): array {
     $align_support = $args['supports']['align'] ?? false;
     $allowed_values = true === $align_support
         ? ['left', 'center', 'right', 'wide', 'full', '']
@@ -106,12 +114,16 @@ add_filter('register_block_type_args', function (array $args): array {
         ];
     }
 
-    $small_align_post_types = ['post', 'agenda', 'verhaal'];
     $editing_post_type = ownframework_get_admin_edited_post_type();
-    $args['attributes']['align']['default'] = in_array($editing_post_type, $small_align_post_types, true) ? '' : 'wide';
+    // Blokken zonder opgeslagen HTML: ontbreekt "align", dan toont de site ze
+    // als "wide". Hun editor-default moet dus ook "wide" zijn, anders is
+    // "Smal" gelijk aan de default en wordt het niet bewaard.
+    $dynamic_blocks = ['core/archives', 'core/calendar', 'core/categories', 'core/latest-comments', 'core/latest-posts', 'core/rss', 'core/tag-cloud'];
+    $small = in_array($editing_post_type, OWNFRAMEWORK_SMALL_ALIGN_POST_TYPES, true) && !in_array($name, $dynamic_blocks, true);
+    $args['attributes']['align']['default'] = $small ? '' : 'wide';
 
     return $args;
-});
+}, 10, 2);
 
 /**
  * Een attribute-default geldt in Gutenberg ook bij het PARSEN van opgeslagen
@@ -136,3 +148,34 @@ add_action('enqueue_block_editor_assets', function (): void {
         false
     );
 });
+
+// SCF's editor-script gooit lege attributen weg zodra een blok in de editor
+// verschijnt en zet ze alleen terug als de bloksettings dezelfde sleutel
+// hebben. Zonder deze regel raakt "Smal" (align "") kwijt bij de volgende keer
+// opslaan, en toont de site het blok weer als "Normaal". Priority 98: vóór
+// SCF's eigen registratie (99), die de settings bewaart.
+add_filter('block_type_metadata_settings', function (array $settings, array $metadata): array {
+    $file = wp_normalize_path((string) ($metadata['file'] ?? ''));
+    $blocks_dir = wp_normalize_path((string) realpath(get_template_directory() . '/blocks')) . '/';
+
+    if (isset($metadata['attributes']['align']) && str_starts_with($file, $blocks_dir)) {
+        $settings['align'] = '';
+    }
+
+    return $settings;
+}, 98, 2);
+
+// De titel in de editor even breed als de blocks eronder. WordPress zet 'm
+// altijd op contentSize (Smal), dus zonder dit springt hij op brede schermen
+// in ten opzichte van blocks die standaard Normaal zijn.
+add_filter('block_editor_settings_all', function (array $settings, WP_Block_Editor_Context $context): array {
+    if (empty($context->post) || in_array($context->post->post_type, OWNFRAMEWORK_SMALL_ALIGN_POST_TYPES, true)) {
+        return $settings;
+    }
+
+    $settings['styles'][] = [
+        'css' => '.editor-visual-editor__post-title-wrapper > .wp-block-post-title { max-width: var(--wp--style--global--wide-size); }',
+    ];
+
+    return $settings;
+}, 10, 2);

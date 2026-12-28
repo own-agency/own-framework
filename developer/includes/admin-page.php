@@ -119,6 +119,7 @@ function ownframework_developer_sites(): array
             'ownTheme' => get_option('template') === get_template(),
             'postTypes' => $post_types,
             'mapsKey' => ownframework_google_maps_site_key(),
+            'agendaFeatures' => ownframework_agenda_features(),
         ];
 
         if (is_multisite()) {
@@ -181,7 +182,7 @@ function ownframework_developer_state(): array
  * @param array $data {
  *     @type bool   $switcherNonPublic Alleen multisite.
  *     @type string $mapsNetworkKey    Alleen multisite.
- *     @type array  $sites             [{id, postTypes: {slug: bool}, mapsKey}]
+ *     @type array  $sites             [{id, postTypes: {slug: bool}, mapsKey, agendaFeatures: {import, sync}}]
  * }
  */
 function ownframework_developer_save(array $data): void
@@ -228,6 +229,20 @@ function ownframework_developer_save(array $data): void
                 // switch_to_blog() staan nog de post types van de huidige
                 // request geregistreerd.
                 delete_option('rewrite_rules');
+            }
+        }
+
+        // Agenda-import en -koppeling (agenda-sync/). Uitzetten laat
+        // geïmporteerde momenten staan; de koppeling ruimt zijn eigen cron op.
+        if (isset($site['agendaFeatures']) && is_array($site['agendaFeatures'])) {
+            $before = ownframework_agenda_features();
+            $after = [
+                'import' => !empty($site['agendaFeatures']['import']),
+                'sync' => !empty($site['agendaFeatures']['sync']),
+            ];
+            if ($after !== $before) {
+                update_option('ownframework_agenda_features', $after);
+                do_action('ownframework_agenda_features_saved', $after, $before);
             }
         }
 

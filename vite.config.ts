@@ -8,10 +8,6 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const isProduction = process.env.NODE_ENV === "production";
 
 export default defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
-  lint: { options: { typeAware: true, typeCheck: true } },
   plugins: [tailwindcss()],
   root: path.resolve(__dirname),
   base: "./",

@@ -94,7 +94,7 @@ $is_side_layout = $image_layout === 'side' && $has_image;
 // waarde) door editor.js's eigen resolveToPresetVar() — hier gewoon direct
 // bruikbaar, geen "var(...)"-wrapping meer nodig zoals bij een native
 // backgroundColor-slug.
-$bg_value = $block['cardBackgroundColor'] ?: '';
+$bg_value = ($block['cardBackgroundColor'] ?? '') ?: '';
 
 // De SECTION's eigen native "Kleuren"-paneel achtergrond (supports.color
 // hierboven in block.json) — een volledig los kleurlaagje van $bg_value

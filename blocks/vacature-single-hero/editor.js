@@ -1,5 +1,5 @@
 /**
- * "Layout" (uitlijning/broodkruimelpad) and "Kleuren" (broodkruimelpad/
+ * "Indeling" (uitlijning/broodkruimelpad) and "Kleuren" (broodkruimelpad/
  * titel/omschrijving/badges — elk een eigen attribute, zie render.php's
  * docblock for why) live here. The hero's own BACKGROUND still uses
  * WordPress' native "Kleuren" panel (block.json's "supports.color.
@@ -75,7 +75,7 @@
 			return el(Fragment, null,
 				el(BlockEdit, props),
 				el(InspectorControls, null,
-					el(PanelBody, { title: 'Layout', initialOpen: true },
+					el(PanelBody, { title: 'Indeling', initialOpen: true },
 						el(VStack, { spacing: 4 },
 							el(SelectControl, {
 								__next40pxDefaultSize: true,
