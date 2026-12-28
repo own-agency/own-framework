@@ -11,8 +11,10 @@ add_action('rest_api_init', function () {
 				'required' => true,
 				'type' => 'string',
 				'sanitize_callback' => 'sanitize_text_field',
-				'validate_callback' => function (string $value): bool {
-					return mb_strlen(trim($value)) >= (int) OWNFRAMEWORK_LIVE_SEARCH_CONFIG['min_chars'];
+				'validate_callback' => function ($value): bool {
+					// ?q[]=x arrives as an array: refuse it, don't crash.
+					return is_string($value)
+						&& mb_strlen(trim($value)) >= (int) OWNFRAMEWORK_LIVE_SEARCH_CONFIG['min_chars'];
 				},
 			],
 		],
@@ -22,7 +24,8 @@ add_action('rest_api_init', function () {
 function ownframework_live_search_handle_request(WP_REST_Request $request): WP_REST_Response
 {
 	$config = OWNFRAMEWORK_LIVE_SEARCH_CONFIG;
-	$term = trim($request->get_param('q'));
+	// Shortened, not refused: the search box shows a refusal as an error.
+	$term = trim(mb_substr(trim($request->get_param('q')), 0, (int) $config['max_chars']));
 
 	// Short-lived cache: the same term gets re-submitted a lot (keystrokes
 	// settling on one debounced value, visitors searching the same thing) and

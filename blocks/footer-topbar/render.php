@@ -68,7 +68,21 @@ if (!$enabled && empty($is_preview)) {
 $is_multisite = is_multisite();
 $sites = [];
 
-if ($is_multisite) {
+// Alleen relevant binnen multisite (editor.js's "Rechterkant"-paneel) — een
+// losse site heeft deze keuze niet, zie $cta_applicable hieronder.
+$right_side_mode = ($block['rightSideContent'] ?? 'switcher') === 'cta' ? 'cta' : 'switcher';
+
+// Toont altijd zodra de installatie multisite is en op "Site-wisselaar" staat
+// — ook als er (nog) geen andere sites in het netwerk zijn. De knop opent dan
+// een paneel dat alleen "Geen sites gevonden." toont (bestaande $sites-lege
+// state, zie de zoekpaneel-markup hieronder), in plaats van de hele knop te
+// verbergen: een netwerk dat nu nog 1 site heeft, kan er morgen een tweede bij
+// krijgen, en de knop hoeft daar niet expliciet weer aangezet te worden. Geen
+// fallback naar de CTA-knop: dat is een aparte, expliciete keuze
+// (rightSideContent), geen automatische vervanging.
+$show_switcher = $is_multisite && $right_side_mode === 'switcher';
+
+if ($show_switcher) {
 	$current_blog_id = get_current_blog_id();
 
 	// "Public" (Netwerkbeheer → Sites → Info) filtert hier normaal mee — een
@@ -115,19 +129,6 @@ if ($is_multisite) {
 	}
 }
 
-// Alleen relevant binnen multisite (editor.js's "Rechterkant"-paneel) — een
-// losse site heeft deze keuze niet, zie $cta_applicable hieronder.
-$right_side_mode = ($block['rightSideContent'] ?? 'switcher') === 'cta' ? 'cta' : 'switcher';
-
-// Toont altijd zodra de installatie multisite is en op "Site-wisselaar" staat
-// — ook als er (nog) geen andere sites in het netwerk zijn. De knop opent dan
-// een paneel dat alleen "Geen sites gevonden." toont (bestaande $sites-lege
-// state, zie de zoekpaneel-markup hieronder), in plaats van de hele knop te
-// verbergen: een netwerk dat nu nog 1 site heeft, kan er morgen een tweede bij
-// krijgen, en de knop hoeft daar niet expliciet weer aangezet te worden. Geen
-// fallback naar de CTA-knop: dat is een aparte, expliciete keuze
-// (rightSideContent), geen automatische vervanging.
-$show_switcher = $is_multisite && $right_side_mode === 'switcher';
 // Altijd de echte, actuele sitenaam — geen los override-veld: de knop moet
 // gewoon tonen welke site nu actief is, niet iets waar een editor per ongeluk
 // een andere (verouderde) tekst kan laten staan.
